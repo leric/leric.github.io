@@ -1,6 +1,6 @@
 ---
 title: "Post-Task Design Reflection"
-description: "Solving the reliability problem of AI programming through context routing. This chapter explains why agents can erode codebases, and how post-task reflection turns each modification into locality repair, boundary guards, and ownership signals."
+description: "Solving the reliability problem of AI programming through context routing. This chapter explains why agents can erode codebases, how post-task reflection turns each modification into locality repair, boundary guards, and ownership signals, and how the same trace exposes architectural drift."
 book: cmp
 part: practice
 order: 4
@@ -45,7 +45,7 @@ Anthropic's 2025 work on context engineering explains the problem as **context r
 
 Industry reports add two more angles. Code review and quality-control discussions focus on **review overload**: agentic coding makes large diffs cheap, so teams need to decide what humans should review instead of inspecting every implementation detail. Architecture research on "vibe architecting" focuses on **governance**: agents now make framework, decomposition, integration, and boundary decisions that often arrive inside a working patch without an explicit design review.
 
-These explanations are useful because they expose different aspect of the same problem: context, trajectory, codebase awareness, review load, and architecture governance. They are not separate boxes. Trajectory failures and governance failures often appear precisely because the agent did not receive the codebase awareness needed to act within the system's design. CMP gives us a more compact way to connect them: **agentic reliability is a context routing problem**.
+These explanations are useful because they expose different aspects of the same problem: context, trajectory, codebase awareness, review load, and architecture governance. They are not separate boxes. Trajectory failures and governance failures often appear precisely because the agent did not receive the codebase awareness needed to act within the system's design. CMP gives us a more compact way to connect them: **agentic reliability is a context routing problem**.
 
 The question is not only whether the model is strong enough. It is whether the codebase and its surrounding engineering system help the agent find the right information, modify the right place, respect the right constraints, and learn from the right feedback.
 
@@ -63,7 +63,27 @@ When architecture separates **what** from **how**, humans can review behavior, c
 
 So "context routing" does not add another category to the list. It names the common structure underneath them: reliability depends on whether the codebase routes the agent toward the context needed to make the right change.
 
-## 4. Read the Action the Agent Just Took
+## 4. Two Ways the Routes Fail: Corrosion and Drift
+
+An architecture is a set of routing promises. As [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/) puts it, every architectural style embeds a prediction about future modifications, and promises that changes of the predicted shape will find their context along certain routes. A feature change stays inside one slice. A mechanism change stays behind a port. A new provider enters through an extension point.
+
+Those promises can stop holding in two different ways.
+
+**Corrosion**: the prediction still holds, but a modification did not follow the route. A rule lands in a controller. A patch reaches into another module's internals. A helper is rebuilt because the existing one was never found. The architecture still fits the work. One change failed to respect it, and the next change can copy that failure.
+
+**Drift**: modifications follow the routes, but the prediction no longer holds. The stream of changes has moved away from the shape the architecture was built for, because requirements changed or because the original prediction was wrong. Nobody breaks a rule. Every change lands where the design says it belongs. Yet for one recurring kind of change, the promised benefit does not arrive: the closure keeps spanning the same slices, the contract keeps changing along with the feature, the boundary keeps getting in the way.
+
+The mess described in Section 1 is mostly corrosion. Drift is quieter. It looks like a codebase where everything is in its proper place and changes still keep getting more expensive.
+
+The two call for opposite responses. Corrosion is repaired by restoring the design. Drift is repaired by changing it. Confusing them makes things worse in both directions: tolerate corrosion as if the design were obsolete, and a sound architecture dissolves; repair drift as if it were corrosion, and every fix pushes work back behind a boundary that no longer matches it.
+
+They also leave different evidence.
+
+> **Corrosion shows up as violations. Drift shows up as the cost of compliance.**
+
+Neither is visible in the diff. A diff rarely shows why a boundary was crossed, and it never shows that respecting a boundary took far more effort than the change deserved. Both are visible in the route the modifier took.
+
+## 5. Read the Action the Agent Just Took
 
 Every code modification produces a diff. It also produces a real context-routing trace.
 
@@ -85,19 +105,26 @@ This opportunity does not depend on a specific model weakness. Stronger models w
 
 When reflection repairs those routing problems, it improves the next modification. Clearer locality helps the next agent find the relevant context faster. Clearer boundaries help it avoid shortcuts. Clearer ownership helps it place new capability where the design expects it. That is why the agent's struggle to gather context is telemetry: it reveals how the codebase can become easier for future agents to understand and modify reliably.
 
-## 5. What Post-Task Design Reflection Checks
+That trace supports two readings inside the same post-task reflection, one for each way the routes fail.
 
-Post-task design reflection can stay small. Section 4 already established the main idea: every completed task leaves a context-routing trace. This chapter defines the single operational checklist that brings together the closure discovery mechanism from [Locality Principles](/research/cmp/principles/locality-principles/) and the routing-trust checks from [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/). Reflection reads that trace and checks three concrete things.
+- **Fidelity**: was the route followed? This reading looks for corrosion: context that should have been reachable and was not, a boundary that was crossed, a capability that landed without an owner.
+- **Fit**: what did following the route cost? This reading looks for drift: how far the modification closure spread, which contracts had to change, which boundaries had to be read through even though the patch respected them.
 
-### 5.1. Missing Path
+Both readings run at the end of each task, though they settle differently. Corrosion can be judged and repaired on the spot. Fit depends on whether the design still matches the work arriving at it: someone who knows the domain can sometimes judge from a single expensive-but-compliant change, and when they cannot, a brief note kept per boundary lets later tasks arrive with their history. The fit reading therefore concludes nothing on its own; it reports what this task paid, attaches any earlier notes on the same boundary, and leaves the judgment to a human.
+
+## 6. What Post-Task Design Reflection Checks
+
+Post-task design reflection can stay small. Section 5 already established the main idea: every completed task leaves a context-routing trace. This chapter defines the single operational checklist that brings together the closure discovery mechanism from [Locality Principles](/research/cmp/principles/locality-principles/) and the routing-trust checks from [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/). Reflection reads that trace twice. The fidelity reading checks three concrete things, each with its own response. The fit reading checks a fourth, and its response is always a report.
+
+### 6.1. Missing Path
 
 Did the agent struggle to find context that should have been easy to reach?
 
-This is a locality signal. The right file, test, registry, helper, or sibling change may already exist, but the codebase did not route the agent there clearly enough. The result is omission risk: related changes drift apart, existing capabilities get reimplemented, and tests that should guide the change stay disconnected from the work.
+This is a locality signal. The right file, test, registry, helper, or sibling change may already exist, but the codebase did not route the agent there clearly enough. The result is omission risk: related changes fall out of step, existing capabilities get reimplemented, and tests that should guide the change stay disconnected from the work.
 
 The repair is **Locality Repair**: add the smallest useful routing signal so the next modifier can find the existing destination. That might be a comment, registry entry, contract test, README note, naming adjustment, better file placement, or nearby pointer to the canonical implementation.
 
-### 5.2. Unauthorized Shortcut
+### 6.2. Unauthorized Shortcut
 
 Did the agent complete the task by crossing a boundary the architecture meant to preserve?
 
@@ -105,17 +132,53 @@ This is a boundary signal. The patch may work locally while creating a new acces
 
 The repair is **Boundary Guard**: move the change back through the intended contract and make that contract easier to see. That might mean clarifying an interface, adding a contract test, naming an owner, documenting a forbidden dependency, or moving the patch to the proper layer.
 
-### 5.3. Unowned Capability
+### 6.3. Unowned Capability
 
 Did the task reveal a capability with no clear home?
 
-This is a placement and ownership signal. The agent may need a cross-cutting helper, conversion, policy, or integration point, but the architecture gives no obvious answer for where it belongs. The result is duplication and drift: each future task can place the same capability locally.
+This is a placement and ownership signal. The agent may need a cross-cutting helper, conversion, policy, or integration point, but the architecture gives no obvious answer for where it belongs. The result is duplication and inconsistency: each future task can place the same capability locally.
 
 The response is **detect and report**. Reflection should mark the ambiguous capability and surface the design decision: where should this live, who owns it, and what path should future changes follow?
 
-## 6. Why Reflection Must Stay Small
+### 6.4. Costly Compliance
 
-Post-task design reflection is deliberately limited. It preserves execution fidelity to the existing design; it does not design the system on behalf of the team.
+Did following the routes cost more than the change deserved?
+
+This is a fit signal. Nothing was violated: the patch landed where the design says it belongs, yet respecting the design was itself the expensive part. A published port or schema had to change to carry a single feature; a routine modification closure spanned several architectural units; or a boundary had to be read through or worked around awkwardly just to stay compliant.
+
+The response is **report with history, do not conclude**. Reflection states what compliance cost in this task, attaches any earlier notes on the same boundary, and frames an open question in the language of the domain: *is a subscription a provider detail, or a new payment concept?* Someone who understands the domain can often answer from a single case; when they cannot, recording the observation and the human's disposition keeps the memory intact for the next task that touches that boundary.
+
+## 7. Telling Corrosion From Drift
+
+Shortcuts, broad closures, and duplicated logic appear in both corrosion and drift. When reflection carries a lightweight per-boundary memory—a short record of prior shortcuts, unowned capabilities, and costly-compliance notes on the boundaries this task touched—three differences separate the two:
+
+- **Violation.** Corrosion always involves a broken rule. Drift does not need one: a fully compliant change can still expose that the route no longer fits.
+- **Distribution.** Corrosion is scattered—different places, different reasons, usually local convenience. Drift clusters around the same boundary and the same kind of task.
+- **Persistence.** A corrosion repair holds. A drift repair recurs, or leaves the code more awkward than the shortcut did.
+
+Persistence gives post-task reflection its single automatic escalation rule:
+
+> **A how-level repair that keeps recurring is no longer a how-level problem.**
+
+Before repeating a Boundary Guard on a boundary that already has a history of friction, reflection stops treating "route the change back" as the default and hands both options to the human: route it back, or reconsider the boundary.
+
+When those notes accumulate around one seam, the strain takes familiar CMP shapes: the same set of units changes together task after task ([Breadth](/research/cmp/shape/breadth/)); each new feature edits the published contract itself instead of varying behind it ([Boundary Principles](/research/cmp/principles/boundary-principles/)); the same shortcut or domain concept keeps returning; or a boundary never stops anyone and only charges carrying depth for a variation that never arrived. Take a payment boundary built around swapping providers, in a system whose real changes turn out to be payment semantics—BNPL, subscriptions, revenue splitting. Each feature edits the gateway contract, reflection keeps catching shortcuts around it, and the provider behind it never changes. The history makes the mismatch hard to miss.
+
+### Why Fidelity and Fit Need Each Other
+
+It is tempting to treat fidelity and fit as two separate tools. They belong in the same post-task reflection because each fails without the other.
+
+Fidelity without fit is blind. If reflection only ever restores the existing design, then under drift it restores an obsolete one. Each repair is locally correct, and together they entrench a boundary that no longer matches the work. The more diligent the repair loop, the more firmly the wrong shape is defended.
+
+Fit without fidelity is noisy. Drift is recognized by clustering, and clustering is visible only against a quiet background. In a codebase full of casual shortcuts, a boundary under real pressure looks like every other boundary, and a closure that sprawls because of an earlier shortcut says nothing about the architecture.
+
+Fidelity keeps the signal clean. Fit keeps fidelity honest.
+
+These signals have plain limits. They presuppose that the architecture's units and boundaries are declared somewhere, must set aside changes that are broad by nature (such as renames or dependency upgrades), and rely on practical conventions—such as the rule of three—rather than calibrated thresholds validated across real projects. Most important, they only indicate that the fit may be off; they never decide what the replacement shape should be.
+
+## 8. Why Reflection Must Stay Small
+
+Post-task design reflection is deliberately limited. It preserves execution fidelity to the existing design and reports where that design is under strain; it does not design the system on behalf of the team.
 
 That limit is the point.
 
@@ -123,19 +186,24 @@ Many AI-caused reliability problems come from decisions being made implicitly. A
 
 Reflection should prevent that silent transfer of authority. It gives the agent a narrow responsibility: recognize whether this task followed the design that already exists, and surface the places where a real design decision is required.
 
-That is why the three checks in Section 5 are intentionally simple:
+That is why the four checks in Section 6 are intentionally simple:
 
 - **Missing Path**: repair discoverability when the destination already exists.
 - **Unauthorized Shortcut**: guard an existing boundary when the patch crossed it.
 - **Unowned Capability**: report the ownership gap when the destination has not been defined.
+- **Costly Compliance**: report what following the design cost—along with any prior history on that boundary—when compliance itself felt strained.
 
-The first two can often produce a small fix. The third should usually produce a clear escalation. Reflection can say, "this capability needs a home," but it should not invent that home as if placement were just another implementation detail.
+The first two can often produce a small fix. The third should usually produce a clear escalation, and the fourth always does. Reflection can say, "this capability needs a home," or "this boundary keeps hurting on this kind of change," without inventing a new architecture as if placement were just another implementation detail.
+
+Drift does not loosen this limit. It tightens it. Deciding that an architecture has drifted, and what should replace it, is **what**-level work of the hardest kind. It means recognizing that the domain's concepts or the system's real changes have moved, and redrawing boundaries to match. No check settles that. It takes a human with architectural judgment, and agentic engineering raises the demand for that judgment instead of lowering it.
+
+What reflection owes that human is evidence. Architects used to sense drift firsthand: they made the changes themselves and felt a boundary getting in the way. When agents make the changes, a human sees a stream of modifications that each pass their checks. The friction is still there, but it is felt by a modifier that forgets it when the session ends. Carrying that friction—together with its brief history—to the person who owns the design is reflection's job. Deciding what to do about it is not.
 
 This keeps the **what / how** boundary intact. Humans remain responsible for behavior, contracts, boundaries, ownership, and design intent. Agents can handle the **how** inside those constraints: implement, test, refine, and use TDD to grind through the mechanical details.
 
 Reliable collaboration depends on that division of labor. The agent must learn to recognize where its implementation work ends and where human design authority begins. Post-task reflection is the practice that makes that boundary visible after every modification.
 
-## 7. Why This Answers the Fear
+## 9. Why This Answers the Fear
 
 The fear is that AI will mess up the codebase. A patch passes tests, the diff looks reasonable, and the immediate task is done. Over time, the next change becomes harder because the relevant context is harder to find: the right files are less obvious, the right boundary is less visible, the existing capability is harder to reuse, and the human reviewer has to reconstruct more of the system before trusting the change. That is the maintainability failure CMP is built to address: the codebase stops routing future modifiers toward all the context they need.
 
@@ -143,9 +211,11 @@ Post-task design reflection answers that fear by turning every modification into
 
 It keeps the loop at the same scale as the risk. Missing Path repairs reduce the context cost of finding the next relevant file, test, helper, or sibling change. Boundary Guards keep existing design constraints visible at the point of change, so future agents can modify through the intended contract. Unowned Capability reports turn unclear placement into explicit design work, so future changes have a stable place to land and avoid duplicate code.
 
+There is a quieter version of the same fear: that a disciplined agent will keep the codebase tidy around a design that has stopped fitting the work. Costly Compliance reports answer that version. Inside the same post-task review, a few lines of evidence—paired with any earlier notes on that boundary—show where obeying the design has become expensive, so a human can judge whether the design should change before more work is poured into defending it.
+
 This also keeps the **what / how** boundary intact. The agent can still move fast through implementation: write code, run tests, refine, and handle mechanical details. Reflection keeps behavior, contracts, boundaries, ownership, and design intent in the human-reviewed layer, where maintainability decisions belong.
 
-The rhythm matters most. Codebase maintainability erodes one modification at a time, so the repair loop should run one modification at a time as well. Put reflection at the end of every agentic task, while the context-routing trace is still fresh, and the system can lower the context cost before the next task follows the same weak path.
+The rhythm matters most. Codebase maintainability erodes one modification at a time, so the repair loop should run one modification at a time as well. And because each reflection carries a light memory of the boundaries it touches, the same single-task loop surfaces recurring strain before it hardens into permanent drag. Put reflection at the end of every agentic task, while the context-routing trace is still fresh, and the system can lower context cost before the next task follows the same weak path.
 
 That is the promise: **keep the codebase modifiable, preserve human design authority, and make the next agentic modification easier to route correctly.**
 
@@ -155,6 +225,6 @@ Agentic engineering changes the unit of software design.
 
 Design used to be judged mostly by how well it helped humans understand and change a system. Now it must also be judged by how well it helps agents discover the right context, follow the right constraints, and leave the system easier to modify after each change.
 
-That makes post-task reflection more than a cleanup habit. It is a new design feedback loop for AI-maintained codebases. The agent's path through the codebase becomes evidence. Its friction becomes a signal. Its uncertainty reveals where the system has not made its own design legible enough.
+That makes post-task reflection more than a cleanup habit. It is a new design feedback loop for AI-maintained codebases. The agent's path through the codebase becomes evidence. Its friction becomes a signal. Its uncertainty reveals where the system has not made its own design legible enough. And the cost of following the design, carried faithfully to the human owner alongside its history, shows when the design itself is due for a decision.
 
 Post-task design reflection closes that loop one modification at a time.

@@ -316,6 +316,18 @@ The effect is similar to trust-based businesses. A bank, an insurer, an exchange
 
 Once trust is lost, modifiers pay twice. They still pay the carrying depth of the architecture: layers, services, interfaces, contracts, adapters, tests, deployment units. But they no longer get the benefit of bounded search. They must search both inside and outside the official route.
 
+## Architectural Drift: When the Prediction Goes Stale
+
+Corrosion is not the only way routing promises fail.
+
+Corrosion assumes the architecture's prediction still holds and a modification failed to follow the route. The opposite case also exists: every modification follows the route, and the prediction itself no longer holds. The stream of changes has moved away from the shape the architecture was built for, because requirements changed or because the original prediction was wrong. Vertical slices were chosen for independent workflows, and then a shared pricing policy grew across all of them. A payment port was drawn around provider replacement, and the changes that arrived were payment semantics.
+
+This is architectural drift. No rule is broken, and every patch lands where the design says it belongs. Yet for a recurring kind of change, the promised benefit does not arrive: the closure keeps spanning the same units, the contract keeps changing along with the feature, the boundary charges carrying depth and stops no one.
+
+The two failures call for opposite responses. Corrosion is repaired by restoring the design. Drift is repaired by changing it. They also leave different evidence: corrosion shows up as violations, and drift shows up as the cost of compliance. That makes drift harder to notice, because each modification, taken alone, is compliant.
+
+Deciding that an architecture has drifted, and what shape should replace it, is a design judgment that belongs to humans. What a modification can contribute is evidence. [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/) describes how to collect it.
+
 ## Every Modification Traverses the Architecture
 
 Architecture is not used only during design reviews. It is used during every modification.
@@ -334,6 +346,7 @@ A modification reveals whether the architecture actually works:
 - Did the modifier need global search?
 - Did the final patch land where future modifiers will expect it?
 - Did the change strengthen or weaken the placement rule?
+- Did following the route cost more than the change deserved?
 
 Every modification either reinforces the architecture or corrupts it.
 
@@ -357,11 +370,13 @@ The reflection does not need to redesign the system. It only needs to ask whethe
 
 Together, these three checks protect the architecture's **routing integrity**: whether future modifiers can still trust the official routes.
 
+The same trace also shows what following the routes cost: how far the closure spread, which contracts had to change, which boundaries had to be read through. A fourth check, **Costly Compliance**, reports that cost. Reflection cannot tell on its own whether it signals drift or only a broad change, so it attaches earlier observations on the same boundary and leaves the judgment to a human who knows the domain.
+
 This kind of reflection is small, but it targets the real mechanism of architectural decay. Architecture usually does not collapse through one grand mistake. It decays through many locally reasonable shortcuts. Post-task design reflection catches those shortcuts while they are still small.
 
 This reflection is useful for human developers, but it fits AI coding agents especially well. Human memory is selective and lossy; after a task is done, a developer may remember that a change felt messy but not exactly which searches failed or which boundary first became suspicious. An agent often still has much of its context acquisition history in the context window: inspected files, search attempts, traversal paths, test feedback, corrected assumptions, and crossed boundaries. That makes post-task design reflection unusually precise. It can turn the agent's working trace into architectural feedback: which routes worked, which boundaries failed, which ownership was unclear, and which missing index should be added.
 
-The operational workflow — how these three checks translate into small local repairs versus escalated design decisions — is defined in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
+The operational workflow — how these three checks translate into small local repairs versus escalated design decisions, and how Costly Compliance reports, read with their history, expose drift — is defined in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
 
 ## Architecture Is Maintained at Modification Scale
 
@@ -374,6 +389,8 @@ This is why architecture cannot be judged only by its static structure. A system
 CMP gives architecture a concrete criterion:
 
 An architecture is good when its routing topology matches the system's realistic modification patterns, and when its placement rules remain trustworthy enough to make sufficient context cheaper to acquire.
+
+The two clauses can fail independently. Drift breaks the first: the topology stops matching the modifications. Corrosion breaks the second: the placement rules stop being trustworthy.
 
 That criterion explains both the value and the cost of architectural styles.
 

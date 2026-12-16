@@ -35,6 +35,8 @@ These claims form an argument: modification sets the problem; correctness requir
 
 Traditional design knowledge supplies valuable mechanisms and examples. CMP's proposed contribution is to put their trade-offs on a common basis. A design does not earn approval merely by following SOLID, DRY, or Clean Architecture: explain what required context it makes cheaper, what cost it adds, and for which changes.
 
+Treating design as a way to reduce comprehension effort is not a new intuition; earlier traditions already talked about cognitive load and information hiding. What changes when that intuition is reframed as **context acquisition**—an external, observable process of finding artifacts, following routes, stopping at boundaries, and verifying completeness—is what becomes operational. Two concrete shifts follow directly from that framing: a [modification closure](/research/cmp/shape/breadth/) does not have to be predicted in advance, because it is directly observable at the end of a real task ([Locality Principles](/research/cmp/principles/locality-principles/)); and an agent's execution trace is not a disposable log, but routing telemetry revealing where the codebase's design failed to guide the change ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)).
+
 ## Where this changes a design decision
 
 ### Similar code, different knowledge
@@ -53,7 +55,7 @@ A feature slice can make a change local when its UI, behavior, and persistence n
 
 - **Token optimization:** tokens are one possible observation of agent work, not the design objective. Fewer tokens can simply mean that necessary context was missed.
 - **A context-retrieval algorithm:** retrieval operates over available artifacts; software design also determines which knowledge a correct change requires and whether current artifacts express it reliably.
-- **A restatement of traditional principles:** explaining their benefits is part of the argument. Comparing their costs and identifying when to depart from them is essential to the contribution.
+- **A restatement of traditional principles:** explaining their benefits is only part of the argument. Putting their trade-offs on a common basis—identifying when to depart from them, and turning context acquisition into observable closures and routing telemetry—is essential to the contribution.
 - **Minimum code or information volume:** sufficiency and correctness constrain the comparison. More explicit types, tests, and documentation can improve the design.
 
 Current contracts, configuration, and ownership should make current behavior understandable. Historical records can explain a trade-off or supply necessary provenance, but repeatedly reconstructing old PRs to discover today's active rule is a design cost worth examining. Move current applicability conditions into maintained artifacts where possible; retain genuinely required history and domain complexity.
