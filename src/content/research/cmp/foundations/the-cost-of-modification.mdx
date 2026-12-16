@@ -1,6 +1,6 @@
 ---
 title: "The Cost of Modification"
-description: "Required context, explicit and implicit knowledge, and why context cost is the shared currency of software engineering."
+description: "Required context, explicit and implicit knowledge, and why context cost gives software design a common basis for comparing trade-offs."
 book: cmp
 part: foundations
 order: 2
@@ -32,9 +32,9 @@ This includes the size of the context, the spread of the context, the traversal 
 
 We call this operational burden **Context Cost**: the cost of acquiring sufficient context for correct modification. Context cost includes not only the size of the required context, but also how that context is reached, how widely it is spread, and how reliably the modifier can know that the acquired context is complete.
 
-## The Currency of Design
+## The Common Criterion of Design
 
-If software development is a continuous stream of modifications, and every modification requires acquiring sufficient context, then the cost of that acquisition is the shared currency of software engineering.
+If software development is a continuous stream of modifications, and every modification requires acquiring sufficient context, then the cost of that acquisition gives software design a common criterion—not a single number to tally, but a shared vocabulary and basis for comparing trade-offs.
 
 The purpose of software design becomes very concrete: **good design minimizes context cost.** It is not about adhering to abstract aesthetics, following principles to the letter, or pursuing "cleanliness" for its own sake. It is about making the required context for a realistic modification cheaper, safer, and more reliable to acquire.
 

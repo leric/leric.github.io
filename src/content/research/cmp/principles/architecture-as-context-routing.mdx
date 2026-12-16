@@ -1,6 +1,6 @@
 ---
 title: "Architecture as Context Routing"
-description: "Architecture is a routing map for context acquisition. This chapter explains how architectural styles match modification patterns, why placement rules enable reuse, and how post-change reflection maintains routing trust."
+description: "Architecture is a routing map for context acquisition. This chapter explains how architectural styles match modification patterns, why placement rules enable reuse, and how post-task design reflection maintains routing trust."
 book: cmp
 part: principles
 order: 3
@@ -341,46 +341,27 @@ This is especially visible with AI coding agents. Agents do not have the same ta
 
 AI does not remove the need for architecture. It makes the quality of architecture more observable.
 
-## Post-Change Reflection as Routing Maintenance
+## Post-Task Design Reflection as Routing Maintenance
 
 The best time to evaluate architecture is immediately after a modification.
 
 At that point, the modifier has fresh evidence. They know which files had to be opened, which boundaries failed to stop traversal, which concepts were hard to locate, which relationships were discoverable, which decisions had unclear ownership, and where the final patch landed.
 
-This makes post-change reflection a practical architecture maintenance tool.
+This makes post-task design reflection a practical architecture maintenance tool.
 
-The reflection does not need to redesign the system. It only needs to ask whether the modification respected the architecture's routing promises.
+The reflection does not need to redesign the system. It only needs to ask whether the modification respected the architecture's routing promises, checking three architectural surfaces:
 
-A locality check asks whether the modification closure remained reachable through the architecture's intended routes:
+- **Locality (Missing Path):** Could the modification closure still be reached through the architecture's intended routes — module ownership, domain boundary, feature slice, registry, schema, or test structure — without falling back to global search or guesswork? Did the change expose a missing architectural index, or duplicate a decision across a boundary without indexing the closure?
+- **Boundaries and routing constraints (Unauthorized Shortcut):** Did the touched boundaries — layer, domain, module, service, adapter, or extension point — still function as trustworthy stopping points, or did the change bypass a contract, introduce a shortcut dependency, reshape a shared boundary for one caller, or weaken an architecture or contract test?
+- **Ownership and placement (Unowned Capability):** Did the patch land in the rightful owner's context, or did local convenience pull a decision out of its home — or expose a capability with no clear owner, inviting future changes to rebuild it elsewhere?
 
-- From any meaningful entry point in the change surface, could the rest of the closure be reached by following the system's normal routing paths: module ownership, domain boundary, feature slice, registry, schema, test structure, or dependency rule?
-- Did the modifier have to abandon the architecture and rely on global search, memory, or guesswork?
-- Did the change reveal a missing architecture index, such as an ownership note, contract test, registry entry, schema link, architectural rule, or documentation path?
+Together, these three checks protect the architecture's **routing integrity**: whether future modifiers can still trust the official routes.
 
-A boundary check asks whether the touched boundaries still functioned as routing stops:
+This kind of reflection is small, but it targets the real mechanism of architectural decay. Architecture usually does not collapse through one grand mistake. It decays through many locally reasonable shortcuts. Post-task design reflection catches those shortcuts while they are still small.
 
-- Which architectural boundaries did this task touch: layer boundary, domain boundary, module boundary, service boundary, adapter boundary, extension point, or public interface?
-- Did the boundary contract provide enough context for the modifier to stop, or did they have to cross it to recover hidden details?
-- Did caller-specific assumptions reshape a shared boundary and make future routing less predictable?
+This reflection is useful for human developers, but it fits AI coding agents especially well. Human memory is selective and lossy; after a task is done, a developer may remember that a change felt messy but not exactly which searches failed or which boundary first became suspicious. An agent often still has much of its context acquisition history in the context window: inspected files, search attempts, traversal paths, test feedback, corrected assumptions, and crossed boundaries. That makes post-task design reflection unusually precise. It can turn the agent's working trace into architectural feedback: which routes worked, which boundaries failed, which ownership was unclear, and which missing index should be added.
 
-An ownership check asks:
-
-- Who owns the decision that changed?
-- Did the patch land in that owner's context?
-- Did a helper, abstraction, or shared module gain unclear responsibility?
-- Did the modification rebuild a capability because no owner or home made the original discoverable?
-- Did a local convenience move a decision away from its rightful home?
-
-A routing integrity check asks:
-
-- Can future modifiers still trust the original route?
-- Did the change introduce a shortcut dependency?
-- Did it weaken an architecture test, contract test, or dependency rule?
-- Did it duplicate a decision across a boundary without indexing the closure?
-
-This kind of reflection is small, but it targets the real mechanism of architectural decay. Architecture usually does not collapse through one grand mistake. It decays through many locally reasonable shortcuts. Post-change reflection catches those shortcuts while they are still small.
-
-This reflection is useful for human developers, but it fits AI coding agents especially well. Human memory is selective and lossy; after a task is done, a developer may remember that a change felt messy but not exactly which searches failed or which boundary first became suspicious. An agent often still has much of its context acquisition history in the context window: inspected files, search attempts, traversal paths, test feedback, corrected assumptions, and crossed boundaries. That makes post-change reflection unusually precise. It can turn the agent's working trace into architectural feedback: which routes worked, which boundaries failed, which ownership was unclear, and which missing index should be added.
+The operational workflow — how these three checks translate into small local repairs versus escalated design decisions — is defined in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
 
 ## Architecture Is Maintained at Modification Scale
 

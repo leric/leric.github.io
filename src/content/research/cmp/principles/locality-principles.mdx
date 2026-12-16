@@ -157,29 +157,19 @@ This comment does not enforce anything. But it changes reachability. A future hu
 
 Because of this, comments and documents in an agentic codebase deserve the same care as code. Plain words are no longer commentary alongside the code — agents read them as part of the same input and act on them the same way. Documentation is no longer a weaker artifact than code, only a different kind of one.
 
-## Closure retrospectives are the only chance
+## Why locality depends on post-task design reflection
 
 Locality problems are nearly invisible by construction. A closure that was not reachable from the entry point leaves no trace at the place the change began — the diff records what was edited, not what should have been edited together, nor how the missing pieces were eventually found.
 
 But the end of a development task is a point at which the modification closure exists as a directly observable object. To do the work, the agent had to acquire it. By the time it finishes, its context contains an unusually complete record: which files it read, which it changed, which context turned out useful, which was noise, which necessary artifact was discovered late, which path depended on search, guessing, or human prompting. The diff discards almost all of this. For a human, that knowledge fades within hours. For an agent, it disappears the moment the context window resets. If the closure is not captured here, it will not be observable anywhere else.
 
-This makes the closure retrospective not a useful add-on but the workflow's main locality mechanism. Code-level indexes, architecture, and documentation can only encode closures someone has already noticed; the retrospective is what surfaces the closures that no existing index has yet caught. Without it, locality problems can still be recovered later — through an incident, a careful re-read, or a future modifier entering from a different path — but reconstructing the closure that way takes far more effort and rarely reaches the same confidence as capturing it while it is still intact.
+This makes post-task design reflection not a useful add-on but the workflow's main locality discovery mechanism. Code-level indexes, architecture, and documentation can only encode closures someone has already noticed; reflection at the end of a task is what surfaces the closures that no existing index has yet caught. Without it, locality problems can still be recovered later — through an incident, a careful re-read, or a future modifier entering from a different path — but reconstructing the closure that way takes far more effort and rarely reaches the same confidence as capturing it while it is still intact.
 
-An agentic workflow should therefore end with a closure retrospective. The agent should ask:
+This is not a normal task summary. A normal summary says what was done. From a locality perspective, post-task design reflection inspects what context had to be acquired and asks one focused question: **which co-changing artifacts lacked a clear path from the task's natural entry points — and should they be co-located, or connected by a minimal index so the next modifier does not miss them?**
 
-- What was the goal of this task?
-- What context is loaded for this task?
-- Which changed artifacts served the same feature or design decision?
-- Should those artifacts be co-located?
-- If not, what index connects them?
-- Could the next human or agent find the same closure from any reasonable entry point?
-- What index would make the next change safer?
+The output should be concrete design feedback. If several files always move together, maybe they should be co-located. If they cannot be co-located, maybe they need a comment, registry, test, contract, or runbook. When the agent is adding `settlementReportGroups` for Apple Pay is the cheapest moment to drop a line in the `PaymentMethod` registry noting that the report system uses it.
 
-This is not a normal task summary. A normal summary says what was done. A closure retrospective says what context had to be acquired and whether the system recorded the relationships correctly.
-
-The output should be design feedback. If several files always move together, maybe they should be co-located. If they cannot be co-located, maybe they need a comment, registry, test, contract, or runbook. When the agent is adding `settlementReportGroups` for Apple Pay is the cheapest moment to drop a line in the `PaymentMethod` registry noting that the report system uses it.
-
-A practical pattern for this feedback loop is [post-change design reflection](/blog/post-change-design-reflection/): turning the context an agent just paid during a task into focused, actionable locality and design signals before that context disappears.
+The full practice — including how this **Missing Path** check fits alongside boundary and ownership checks, and where reflection stops short of making design decisions — is laid out in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
 
 ## Locality as reliability
 
