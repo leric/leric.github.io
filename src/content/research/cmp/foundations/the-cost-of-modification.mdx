@@ -32,6 +32,20 @@ This includes the size of the context, the spread of the context, the traversal 
 
 We call this operational burden **Context Cost**: the cost of acquiring sufficient context for correct modification. Context cost includes not only the size of the required context, but also how that context is reached, how widely it is spread, and how reliably the modifier can know that the acquired context is complete.
 
+## Context Cost Is Relative to the Modifier
+
+Earlier we listed the invisible side effects of a framework under implicit context. Read literally, that would make convention-heavy frameworks like Django look expensive to modify. Yet in practice, both experienced developers and AI coding agents tend to work reliably in Django codebases.
+
+The definition does not need to change—only one assumption needs to be made explicit: **context cost is the cost of acquiring context the modifier does not already have.** Context already present in the modifier's prior knowledge—whether in a veteran engineer's experience or in a model's weights—costs near zero to acquire. Whether a piece of context counts as "implicit" is therefore relative to the modifier.
+
+Making that explicit yields three direct consequences:
+
+- **Long-lived, mainstream frameworks carry a pricing advantage.** Stability is the key condition: both industry familiarity and model training data lag behind the bleeding edge. Conventions that have stayed stable for years live inside the modifier's prior and do not have to be re-acquired on every task.
+- **Project-specific conventions are always a cold start.** Neither a newcomer nor an agent in a fresh session carries priors for local project conventions; they must be rediscovered from the codebase every time. That local layer is where CMP's design transformations do their real work.
+- **Silent deviations from framework conventions are the most dangerous failure mode.** A modifier assumes the standard convention holds and reasons from it. When a project quietly overrides that convention without a visible signal, prior knowledge turns into a trap—the framework-level equivalent of the misleading naming failure examined in [Boundary Principles](/research/cmp/principles/boundary-principles/).
+
+That leads to a practical design rule: **work with the modifier's prior, and mark every deviation explicitly.**
+
 ## The Common Criterion of Design
 
 If software development is a continuous stream of modifications, and every modification requires acquiring sufficient context, then the cost of that acquisition gives software design a common criterion—not a single number to tally, but a shared vocabulary and basis for comparing trade-offs.
