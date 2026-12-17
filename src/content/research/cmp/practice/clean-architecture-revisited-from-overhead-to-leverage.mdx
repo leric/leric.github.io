@@ -56,7 +56,7 @@ Read this way, the entity earns its place as the **guardian of an invariant**: i
 
 This is why enterprise rules sit in the innermost ring. An invariant the entity enforces on itself cannot be broken by any use case, controller, or ORM mapping downstream — no code path can manufacture an illegal order. Putting the rule in the type means every outer layer inherits it for free: the deepest, most reused, slowest-changing policy a system owns.
 
-Use cases and entities define the policy side; whatever they hold behind a port is mechanism. With the core named that way, the everyday question becomes classification: for a given piece of existing code, *which side does it belong on?* The signals are stable enough to write down.
+Use cases and entities define the policy side; whatever they hold behind a port is mechanism. Taken together — entities constraining valid states and use cases naming valid actions — the policy core acts as a lightweight domain ontology inside the codebase, giving humans and agents a shared, legible home for the *what*. With the core named that way, the everyday question becomes classification: for a given piece of existing code, *which side does it belong on?* The signals are stable enough to write down.
 
 | Ask of the code | Policy (route inward) | Mechanism (route outward) |
 | --- | --- | --- |
