@@ -5,9 +5,9 @@ book: cmp
 part: principles
 order: 5
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: May 29 2026
-updatedDate: Jun 03 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/principles/programming-languages-as-boundary-infrastructure/"
 tags: ["CMP", "software-design", "programming-languages", "boundaries", "type-systems", "agents"]
 lang: en
@@ -51,7 +51,7 @@ Static types enforce shape boundaries. They let functions, objects, and modules 
 
 Nullability and option types enforce absence boundaries. They make "this value may be missing" part of the program structure, so absence is handled explicitly instead of living as an assumption in the caller's head.
 
-Enums, sealed classes, ADTs, and exhaustive matching enforce variant boundaries. They let a concept declare its valid cases, and they make consumers acknowledge that case space when handling the concept.
+Enums, sealed classes, <abbr title="Algebraic Data Types">ADTs</abbr>, and exhaustive matching enforce variant boundaries. They let a concept declare its valid cases, and they make consumers acknowledge that case space when handling the concept.
 
 Modules and visibility enforce implementation boundaries. They separate public contract from private detail, so external code cannot accidentally depend on internals that should remain changeable.
 
@@ -123,7 +123,7 @@ This shift did not begin with AI. AI makes it easier to see.
 
 Over the last decade, the direction of language evolution has already been moving toward stronger boundary expression. Newer languages such as Rust, Swift, Kotlin, TypeScript, Zig, and Gleam all make different trade-offs, but they share a broad tendency: more explicit types, more visible failure modes, more structured state spaces, clearer module boundaries, and stronger tool feedback.
 
-Even dynamic language ecosystems have moved in the same direction. Python added type hints and developed tools such as mypy and Pyright. JavaScript was reshaped by TypeScript. Ruby added RBS and Sorbet. PHP has steadily expanded its type system. These ecosystems did not become purely static languages, but they all added ways to express more design intent in forms tools can inspect.
+Even dynamic language ecosystems have moved in the same direction. Python added type hints and developed tools such as mypy and Pyright. JavaScript was reshaped by TypeScript. Ruby added <abbr title="Ruby Signature — official type signature format for Ruby">RBS</abbr> and <abbr title="Static type checker for Ruby">Sorbet</abbr>. PHP has steadily expanded its type system. These ecosystems did not become purely static languages, but they all added ways to express more design intent in forms tools can inspect.
 
 Under CMP, this is not just a fashion in language design. It is a response to scale. As codebases grow larger and live longer, implicit assumptions become expensive. Teams need more of the system's meaning to be carried by source-level structures rather than by memory, convention, documentation, or test failures.
 

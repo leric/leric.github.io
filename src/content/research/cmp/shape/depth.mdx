@@ -5,9 +5,9 @@ book: cmp
 part: shape
 order: 1
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: May 19 2026
-updatedDate: May 19 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/shape/depth/"
 tags: ["CMP", "software-design", "context-cost", "depth"]
 lang: en
@@ -35,7 +35,7 @@ The call site is identical. The cost of understanding it is not. This pattern of
 >
 > It includes the artifact's own code and the surrounding structure a reader must traverse before what it promises and what it requires are sufficiently understood.
 
-This is not the depth of Ousterhout's *deep module*. In *A Philosophy of Software Design*, a deep module is a virtue: a simple interface over substantial functionality. Here, depth is a cost. The two fit together: a deep module is a boundary that keeps depth low for its callers, because its contract lets them stop before the implementation.
+This is not the depth of Ousterhout's *deep module*. In [*A Philosophy of Software Design*](https://web.stanford.edu/~ouster/cgi-bin/book.php), a deep module is a virtue: a simple interface over substantial functionality. Here, depth is a cost. The two fit together: a deep module is a boundary that keeps depth low for its callers, because its contract lets them stop before the implementation.
 
 Depth is not a symptom of design failure. It is an inherent cost of code comprehension. An artifact has depth because its behavior must be expressed in code: in its own body, and in the callees, callers, interfaces, configuration, schemas, and protocol definitions that surround it.
 
@@ -143,7 +143,7 @@ interface PaymentGateway {
 
 </details>
 
-The example above answers its seven questions through several language mechanisms: discriminated unions distinguish `pending`, `unknown`, and `failed`; branded types make `IdempotencyKey` and `Money` impossible to mistake for ordinary strings or numbers; a separate error type carries retryability. And several obligations — that `charge` rejects only on transient errors, that `unknown` must be reconciled via `getStatus`, that no other side effects occur — live in the docstring, not in any type. Comments are weaker than types — they are not checked and they drift — but obligations like these cannot be carried any other way, so they remain a necessary part of the contract. How to combine these mechanisms is the task of later boundary principles. For now, the diagnostic is enough: when behavior is not explicit at the boundary, the reader keeps traversing.
+The example above answers its seven questions through several language mechanisms: discriminated unions distinguish `pending`, `unknown`, and `failed`; branded types make `IdempotencyKey` and `Money` impossible to mistake for ordinary strings or numbers; a separate error type carries retryability. And several obligations — that `charge` rejects only on transient errors, that `unknown` must be reconciled via `getStatus`, that no other side effects occur — live in the docstring, not in any type. Comments lack mechanical enforcement — they are not checked and they can drift — but obligations like these cannot be carried any other way, so they remain a necessary part of the contract. How to combine these mechanisms is the task of later boundary principles. For now, the diagnostic is enough: when behavior is not explicit at the boundary, the reader keeps traversing.
 
 ## Depth Runs in Both Directions
 

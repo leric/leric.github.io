@@ -5,9 +5,9 @@ book: cmp
 part: principles
 order: 2
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: May 19 2026
-updatedDate: May 19 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/principles/locality-principles/"
 tags: ["CMP", "software-design", "locality", "breadth", "DRY", "SRP", "cohesion"]
 lang: en
@@ -31,7 +31,7 @@ None of these failures require another service, another repository, or a complic
 
 Every local edit the agent made may have been correct. It knew how to update a union, adjust UI, add a test, and wire a processor. The failure was that starting from the natural entry point, `PaymentMethod`, the agent did not reliably acquire the complete modification closure.
 
-Asking a human did not solve the problem either. The reviewer was not a closure oracle. The reviewer could only add what came to mind: recently touched modules, obvious names, familiar ownership areas. The missing mappings, policies, factories, reports, and schemas were still hidden because the system had no path that exposed them.
+Asking a human did not solve the problem either. The reviewer could not see the whole closure from memory. The reviewer could only add what came to mind: recently touched modules, obvious names, familiar ownership areas. The missing mappings, policies, factories, reports, and schemas were still hidden because the system had no path that exposed them.
 
 "I cannot think of anything else" is not proof that the closure is complete.
 
@@ -103,7 +103,7 @@ Locality is not only a property of the code. The mechanisms that implement it fa
 
 - **Code** — anything expressed as source, tests, or CI/CD artifacts. These provide feedback through execution: a missing closure member can fail a build, fail a type-check, fail a test, or fail a pipeline check.
 - **Architecture** — conventions about where things live and how parts of the system connect: directory layouts, module boundaries, dependency direction, service boundaries, API and event schemas, contracts. Conventions don't fail a build, but they sharply narrow the search space.
-- **Documentation** — purely textual hints: comments, READMEs, ADRs, runbooks, checklists. No enforcement, only reachability for whoever is reading.
+- **Documentation** — purely textual hints: comments, READMEs, <abbr title="Architecture Decision Records">ADRs</abbr>, runbooks, checklists. No enforcement, only reachability for whoever is reading.
 
 All three matter, as long as they turn what would otherwise live only in someone's memory into something the next reader can follow.
 
@@ -125,7 +125,7 @@ The same mechanisms extend past application code. Migrations, feature flag confi
 
 Design patterns also belong here. Their value is not elegance but the way they make a common closure traversable:
 
-- **Visitor and exhaustive matching** serve variant closures. Adding a new AST node, payment state, or order status may affect parsing, evaluation, serialization, rendering, validation, snapshot generation, and autocomplete. Exhaustive matching turns the closure into a list of required handlers.
+- **Visitor and exhaustive matching** serve variant closures. Adding a new <abbr title="Abstract Syntax Tree">AST</abbr> node, payment state, or order status may affect parsing, evaluation, serialization, rendering, validation, snapshot generation, and autocomplete. Exhaustive matching turns the closure into a list of required handlers.
 - **Registry and plugin registry** serve membership closures. Adding a payment method, export format, notification channel, or integration provider should not require guessing every `if`. Membership is declared in one artifact, with one set of required fields.
 - **Strategy** serves policy-family closures. Adding a refund policy, pricing rule, or risk scoring method should reveal the interface, existing implementations, shared tests, and registration point — Strategy makes a family of policies enumerable.
 
@@ -139,7 +139,7 @@ Across system boundaries, locality and boundaries become two views of the same p
 
 ### Documentation indexes
 
-Documentation indexes carry no enforcement — they are purely textual hints meant to be read. Comments, READMEs, ADRs, AGENTS.md, skills, runbooks, release checklists, and deprecation policies, as long as they live where humans and agents can find them.
+Documentation indexes carry no enforcement — they are purely textual hints meant to be read. Comments, READMEs, <abbr title="Architecture Decision Records">ADRs</abbr>, AGENTS.md, skills, runbooks, release checklists, and deprecation policies, as long as they live where humans and agents can find them.
 
 The lightest index may be a comment:
 
@@ -155,7 +155,7 @@ type PaymentMethod = "card" | "paypal" | "bank_transfer"
 
 This comment does not enforce anything. But it changes reachability. A future human or agent entering through `PaymentMethod` no longer sees only a union; they see a map of the closure they may need to acquire. For an agent reading the file, the comment functions as an index it can follow next.
 
-Because of this, comments and documents in an agentic codebase deserve the same care as code. Plain words are no longer commentary alongside the code — agents read them as part of the same input and act on them the same way. Documentation is no longer a weaker artifact than code, only a different kind of one.
+In traditional software projects, documentation is treated as a second-class artifact: stale docs never break a build or fail a test. Yet their effect on how humans and agents understand the codebase is completely real. Plain words are not mere commentary alongside the code — agents read them as part of the same input and act on them directly. Documentation lacks mechanical enforcement, not practical weight; in an agentic codebase, it deserves the same maintenance care as code.
 
 ## Why locality depends on post-task design reflection
 

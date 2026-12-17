@@ -5,9 +5,9 @@ book: cmp
 part: practice
 order: 3
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: Jun 03 2026
-updatedDate: Jun 03 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/clean-architecture-revisited-from-overhead-to-leverage/"
 tags: ["CMP", "software-design", "Clean Architecture", "AI agents", "policy", "mechanism"]
 lang: en
@@ -34,7 +34,7 @@ So the chapter does one thing: it reads CA through CMP, dissolving the concentri
   </figcaption>
 </figure>
 
-Clean Architecture exists to separate **policy** — what the system should do, from **mechanism** — how it gets done. In the terms of the previous chapter, policy is *what*-level because deciding it is a human call: no check can say whether a refund rule is the right rule, though once decided, policy is often the easiest code to test. Mechanism is mostly *how*: an external reference, such as the provider's API or the database's semantics, defines what correct means, even when checking against it is expensive. This single what/how line is the protagonist of the whole chapter. Layers, the dependency rule, ports, adapters, testability — each exists to manufacture that line, place things on the correct side of it, or keep it trustworthy. Hold onto that.
+Clean Architecture exists to separate **policy** — what the system should do, from **mechanism** — how it gets done. In the terms of the previous chapter, policy is *what*-level because human involvement is required in both directions: humans must decide what the business rule should be, and humans must stay able to read and verify which rules the codebase actually enforces (even though, once decided, policy is often the easiest code to test). Mechanism is mostly *how*: once the port contract is set, the implementation answers to that contract and the external API, so it can be delegated without cluttering human review. This single what/how line is the protagonist of the whole chapter. Layers, the dependency rule, ports, adapters, testability — each exists to manufacture that line, place things on the correct side of it, or keep it trustworthy. Hold onto that.
 
 ### The use case: cutting one process into independent sub-problems
 
@@ -46,7 +46,7 @@ The payoff is decomposition. One tangled process becomes a short, readable polic
 
 The other half of the policy core is the **entity**, and here CA trips up almost everyone new to it. Entities carry *Enterprise Business Rules* — the rules true of the business itself, independent of any application. But a rule feels like *behavior*, while an entity looks like a *static object*: a bag of fields with getters. How can a noun hold a rule?
 
-The confusion dissolves the moment you stop reading a business rule as a *procedure* and start reading it as **a constraint on which states are allowed to exist**. That reframing is the gift of *Domain Modeling Made Functional*: model the domain so precisely that **illegal states become unrepresentable**. A surprising share of "rules" are really statements about valid values —
+The confusion dissolves the moment you stop reading a business rule as a *procedure* and start reading it as **a constraint on which states are allowed to exist**. That reframing is the gift of [*Domain Modeling Made Functional*](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/): model the domain so precisely that **illegal states become unrepresentable**. A surprising share of "rules" are really statements about valid values —
 
 - "an order always has at least one line item" → a type that cannot be constructed empty;
 - "you may only ship to a verified email" → *verified* and *unverified* as two distinct types, not a boolean flag, so `ship(VerifiedEmail)` is the only call that type-checks;
@@ -83,15 +83,15 @@ Layers are the **horizontal axis**. They sort every artifact by its distance fro
 
 The use case from §1 is the **vertical axis**. It is one coherent piece of application behavior, so a modification shaped like that behavior lands in a single owner: the policy in the use case, at most a line on a port contract, the mechanism untouched behind the port. The use case is the address a feature routes to; the layer is the secondary sort once you are inside it. Cross the two and a change has a coordinate — *this owner, that layer* — instead of a scatter across a controller, an ORM mapping, and a serializer. That is the locality payoff, and it is why an agent can stop searching: it enters one cell of the grid, not the whole repository.
 
-CA builds the grid; it does not place the lines on the vertical axis for you. Which behaviors group into which use case, where one feature ends and the next begins — that carving is the core work of domain modeling: bounded contexts, the shape of the business, the same expensive, un-oracled judgment as "where the what/how line falls" in §1. It is exactly the decision an agent cannot make in your place. CA gives ownership a *home* — a first-class use-case unit to hang a vertical slice on — then indexes it with layers and protects it with the Dependency Rule. It supplies the container, not the judgment.
+CA builds the grid; it does not place the lines on the vertical axis for you. Which behaviors group into which use case, where one feature ends and the next begins — that carving is the core work of domain modeling: bounded contexts, the shape of the business, the same human-owned judgment as "where the what/how line falls" in §1. It is exactly the decision an agent cannot make in your place. CA gives ownership a *home* — a first-class use-case unit to hang a vertical slice on — then indexes it with layers and protects it with the Dependency Rule. It supplies the container, not the judgment.
 
-## 4. How CA *protects* the boundary: the Dependency Rule as a routing oracle
+## 4. How CA *protects* the boundary: the Dependency Rule as an automated routing check
 
 A boundary is only worth its cost if it is *trusted*. An untrusted boundary degrades into nominal indirection — a layer you still have to cross to be sure. The Dependency Rule (source dependencies point only inward) is the single global invariant behind that trust: the policy core never imports a framework, a database client, or a transport type. Its reach is deliberately narrow: it checks the *direction* of dependencies, not whether the boundary sits in the right place or whether the port is client-shaped — a perfectly inward-pointing graph can still surround a badly-drawn boundary. What it guarantees is narrower and real: a boundary you did draw well does not quietly rot.
 
 *Architecture as Context Routing* gives the failure mode its real name: architectural corrosion is routing failure. One inward leak — a domain rule parked in a controller, an ORM type imported into an entity — does local damage *and* teaches every future reader that the boundary can lie. Once a boundary can lie, people route around it: they search both inside and outside the official path, and the architecture now charges full carrying depth while delivering none of the search reduction it promised.
 
-What lets this guardrail actually hold is that it is mechanically checkable. Dependency direction is structure, and structure can be linted: a check that fires on the leak itself, the moment a source file points the wrong way. Of everything CA asks for, this is the one rule that needs no human judgment to enforce — it never waits on a reviewer to notice, and it never erodes with familiarity. Run on every change, the Dependency Rule becomes an executable **routing oracle**, so the boundary stays trustworthy by construction rather than by vigilance.
+What lets this guardrail actually hold is that it is mechanically checkable. Dependency direction is structure, and structure can be linted: a check that fires on the leak itself, the moment a source file points the wrong way. Of everything CA asks for, this is the one rule that needs no human judgment to enforce — it never waits on a reviewer to notice, and it never erodes with familiarity. Run on every change, the Dependency Rule becomes an executable **routing check**, so the boundary stays trustworthy by construction rather than by vigilance.
 
 ## 5. Why it was dismissed, and what agents change
 
@@ -99,11 +99,11 @@ Everything in §2–4 was real value the whole time. The dismissal was never abo
 
 Agents move two terms of that bet, and they move them in opposite directions:
 
-- **The cheap half: ceremony collapses.** Mappers, adapters, wiring, and scaffolding are the oracle-checkable region from the previous chapter — work with a clear target to match, which is exactly what an agent does tirelessly and well. The labor that made CA "too much trouble" is now the part you delegate.
-- **The expensive half: CA targets what did *not* get cheap.** The previous chapter's headline example of un-oracled, still-expensive judgment was literally *a boundary drawn in the wrong place* — the payment seam built around swapping providers when the variation that actually arrived was payment *semantics* (BNPL, subscriptions, regional compliance), leaving every real change to pierce or route around it. Placing that line is CA's one job. CA does not make that judgment cheap. It makes it **reusable, concentrated, and legible**:
+- **The cheap half: ceremony collapses.** Mappers, adapters, wiring, and scaffolding are the checkable *how* region from the previous chapter — work with a clear contract to match, which is exactly what an agent does tirelessly and well. The labor that made CA "too much trouble" is now the part you delegate.
+- **The expensive half: CA targets what did *not* get cheap.** The previous chapter's headline example of human-owned, still-expensive judgment was literally *a boundary drawn in the wrong place* — the payment seam built around swapping providers when the variation that actually arrived was payment *semantics* (<abbr title="Buy Now, Pay Later">BNPL</abbr>, subscriptions, regional compliance), leaving every real change to pierce or route around it. Placing that line is CA's one job. CA does not make that judgment cheap. It makes it **reusable, concentrated, and legible**:
   - **Pay the judgment once, then amortize.** Deciding what is policy, what the port promises, where the line falls — CA front-loads it into stable structure, so every later change inherits the answer instead of re-deriving it.
-  - **Quarantine the irreducible.** Business-rule correctness has no automatic oracle. CA concentrates that un-checkable judgment into a small, pure, framework-free policy core instead of letting it scatter across controllers, ORM, and serialization.
-  - **Route scarce attention.** The what/how split tells you where to spend it. The *what* — the entities and use cases — is where business correctness lives, the part no test fully pins down. An agent may well write that code, but it is worth a line-by-line review: the diff is small, and with mechanism noise stripped out it reads in plain domain terms. The *how* behind each port answers only to its contract, so you can hand it to the agent to build it automatically. Review goes to the handful of lines that decide *what* the system does; the *how* is delegated wholesale to the agent under TDD.
+  - **Concentrate what humans must own and read.** Business policy needs humans in both directions: to decide it and to know what is actually live. CA concentrates that policy into a small, pure, framework-free core instead of letting it scatter across controllers, ORM, and serialization.
+  - **Route scarce attention.** The what/how split tells you where to spend it. The *what* — the entities and use cases — is where business policy lives. An agent may well write that code, but it is worth a line-by-line review: the diff is small, and with mechanism noise stripped out it reads in plain domain terms so humans always know what rules they are shipping. The *how* behind each port answers only to its contract, so you can hand it to the agent to build and verify automatically. Review goes to the handful of lines that decide *what* the system does; the *how* is delegated wholesale to the agent under TDD.
 
 That is the turn. The boundary, the inside-out order, and the placement rules are precisely the machinery that separates the expensive, un-outsourceable judgment from the cheap, fully delegable work — and agents are what finally make the cheap half free.
 

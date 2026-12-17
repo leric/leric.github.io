@@ -5,9 +5,9 @@ book: cmp
 part: principles
 order: 1
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: May 19 2026
-updatedDate: May 19 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/principles/boundary-principles/"
 tags: ["CMP", "software-design", "boundaries", "SOLID", "depth"]
 lang: en
@@ -96,7 +96,7 @@ In code, a provider-shaped abstraction is like a supplier-driven product. It tak
 
 This predictably breaks both LSP and ISP. A `PaymentProvider` interface modeled after Stripe might expose a `charge()` method with Stripe-specific parameters and error codes. Swap in PayPal, and the caller learns the contract never truly abstracted anything: PayPal's pre-authorization model does not fit, and the error codes do not map. The caller must know which provider sits behind the interface. That is LSP failing. The same interface might expose thirty methods — charge, refund, dispute, subscription, invoice, webhook management — even though the client only needs charge and refund. The client still has to navigate the full surface. That is ISP failing.
 
-A client-shaped abstraction asks a different question: what does the client actually need to do its job? Which concepts is the client willing to pay a context cost for? Which failure modes must be visible to the client's reasoning? Which provider differences should remain behind the boundary? These questions will lead to names the client can reason with. Not `StripeChargeRequest`, but `PaymentIntent`. Not `StripeChargeResult`, but `PaymentOutcome`. Not a provider's raw error code set, but the modification semantics the client actually cares about: declined, retryable, needs 3DS.
+A client-shaped abstraction asks a different question: what does the client actually need to do its job? Which concepts is the client willing to pay a context cost for? Which failure modes must be visible to the client's reasoning? Which provider differences should remain behind the boundary? These questions will lead to names the client can reason with. Not `StripeChargeRequest`, but `PaymentIntent`. Not `StripeChargeResult`, but `PaymentOutcome`. Not a provider's raw error code set, but the modification semantics the client actually cares about: declined, retryable, needs <abbr title="3-D Secure — cardholder authentication protocol">3DS</abbr>.
 
 This is the real value of Dependency Inversion: it gives authorship of the contract back to the client. More than that, it gives naming authority back to the client. Once the contract is authored by the client, LSP and ISP become less like external rules and more like consequences.
 
@@ -132,11 +132,11 @@ Many abstractions are built around a future story: we may switch payment provide
 
 The second failure mode is that change arrives along a different axis.
 
-Suppose a payment system is designed around provider replacement. But the real changes are BNPL, revenue splitting, subscriptions, pre-authorization, regional compliance, or fraud workflows. The variation was not provider replacement. The variation was payment semantics. The boundary has the wrong shape. New modifications must bypass it, pierce it, or dismantle it. This is wrong-shape depth: the problem is not too little abstraction, but abstraction compressed along the wrong axis.
+Suppose a payment system is designed around provider replacement. But the real changes are <abbr title="Buy Now, Pay Later">BNPL</abbr>, revenue splitting, subscriptions, pre-authorization, regional compliance, or fraud workflows. The variation was not provider replacement. The variation was payment semantics. The boundary has the wrong shape. New modifications must bypass it, pierce it, or dismantle it. This is wrong-shape depth: the problem is not too little abstraction, but abstraction compressed along the wrong axis.
 
 The third failure mode is context leakage.
 
-A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes **carrying depth**: a cost that every change passing through it must pay, whether or not the change benefits from it.
+A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes pure **carrying depth**: a cost that every change passing through it must pay, whether or not the change benefits from it.
 
 The fourth failure mode is misleading naming.
 

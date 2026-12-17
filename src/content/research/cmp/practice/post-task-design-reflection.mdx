@@ -5,9 +5,9 @@ book: cmp
 part: practice
 order: 4
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: Jun 04 2026
-updatedDate: Jun 04 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/post-task-design-reflection/"
 tags: ["CMP", "software-design", "AI agents", "context-routing", "code review", "maintainability"]
 lang: en
@@ -162,7 +162,7 @@ Persistence gives post-task reflection its single automatic escalation rule:
 
 Before repeating a Boundary Guard on a boundary that already has a history of friction, reflection stops treating "route the change back" as the default and hands both options to the human: route it back, or reconsider the boundary.
 
-When those notes accumulate around one seam, the strain takes familiar CMP shapes: the same set of units changes together task after task ([Breadth](/research/cmp/shape/breadth/)); each new feature edits the published contract itself instead of varying behind it ([Boundary Principles](/research/cmp/principles/boundary-principles/)); the same shortcut or domain concept keeps returning; or a boundary never stops anyone and only charges carrying depth for a variation that never arrived. Take a payment boundary built around swapping providers, in a system whose real changes turn out to be payment semantics—BNPL, subscriptions, revenue splitting. Each feature edits the gateway contract, reflection keeps catching shortcuts around it, and the provider behind it never changes. The history makes the mismatch hard to miss.
+When those notes accumulate around one seam, the strain takes familiar CMP shapes: the same set of units changes together task after task ([Breadth](/research/cmp/shape/breadth/)); each new feature edits the published contract itself instead of varying behind it ([Boundary Principles](/research/cmp/principles/boundary-principles/)); the same shortcut or domain concept keeps returning; or a boundary never stops anyone and only charges carrying depth for a variation that never arrived. Take a payment boundary built around swapping providers, in a system whose real changes turn out to be payment semantics—<abbr title="Buy Now, Pay Later">BNPL</abbr>, subscriptions, revenue splitting. Each feature edits the gateway contract, reflection keeps catching shortcuts around it, and the provider behind it never changes. The history makes the mismatch hard to miss.
 
 One implementation of this practice is the `cs-reflect` skill in [cstack](https://github.com/leric/cstack). It runs the four checks at the end of an agent task, and keeps the per-boundary memory as an append-only ledger inside the repository (`.cstack/boundary-history.md`), so the history travels with the code instead of with any one session.
 

@@ -5,9 +5,9 @@ book: cmp
 part: practice
 order: 1
 status: published
-version: "0.1"
+version: "0.2"
 pubDate: May 30 2026
-updatedDate: May 30 2026
+updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/over-engineering-yagni-and-bad-context-bets/"
 tags: ["CMP", "software-design", "over-engineering", "YAGNI", "design-tradeoffs"]
 lang: en
@@ -31,7 +31,7 @@ Abstractions, layers, interfaces, registries, configuration, and design patterns
 
 A design move usually adds cost in three ways:
 
-- **Boundary cost** — Every abstraction gives engineers a new interface to learn: names, inputs, outputs, error behavior, invariants, and edge cases. A good boundary pays for itself by letting people stop there instead of reading the whole implementation. A bad boundary is shallow: the interface costs nearly as much to learn as the implementation it hides, so it barely shrinks the total context you have to load. This is the same intuition behind Ousterhout's deep versus shallow modules in *A Philosophy of Software Design*.
+- **Boundary cost** — Every abstraction gives engineers a new interface to learn: names, inputs, outputs, error behavior, invariants, and edge cases. A good boundary pays for itself by letting people stop there instead of reading the whole implementation. A bad boundary is shallow: the interface costs nearly as much to learn as the implementation it hides, so it barely shrinks the total context you have to load. This is the same intuition behind Ousterhout's deep versus shallow modules in [*A Philosophy of Software Design*](https://web.stanford.edu/~ouster/cgi-bin/book.php).
 - **Carrying depth** — Some design choices become a toll booth that many future changes must pass through, even when those changes do not benefit from the design. If every database query goes through a multi-tenant routing layer, then even a simple internal report now has to understand that layer. The setup cost is not paid once; it is paid every time someone touches nearby code.
 - **Conceptual surface** — Some designs add vocabulary to the codebase: new concepts, rules, conventions, registries, generated files, or "the way we do X here." Even engineers working on unrelated features may need to know that vocabulary during naming, refactoring, review, debugging, or onboarding. For example, once a codebase adopts its own error-handling convention — say, a custom Result type that every function is expected to return and every caller must unwrap — engineers have to carry that vocabulary even when working on features that have nothing to do with why it was introduced.
 
