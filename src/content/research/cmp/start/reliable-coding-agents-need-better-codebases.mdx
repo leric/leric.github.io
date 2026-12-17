@@ -93,7 +93,7 @@ If every change is a modification, and every modification has a context cost, th
 
 We usually describe good design with words like *beautiful*, *elegant*, or *clean*. These words point at something real — well-designed systems do feel different to work with — but they describe the experience, not its cause. The cause they gesture at, without ever naming, is how cheaply the next modification can acquire the context it needs.
 
-A design is good when it makes realistic future modifications easier, safer, and more reliable. A design is bad when it forces the modifier to search too widely, follow too many unreliable paths, or depend too heavily on implicit knowledge before making a correct change.
+A design is good when it makes realistic future modifications easier, safer, and more reliable. A design is bad when it forces the engineer or agent to search too widely, follow too many unreliable paths, or depend too heavily on implicit knowledge before making a correct change.
 
 A small module can be hard to modify if its behavior hides in configuration and framework magic; a large system can be easy if its decisions are well bounded and its tests make the important assumptions executable. The difficulty of changing a codebase is not set by how much code it has, but by how expensive it is to acquire enough context to change it correctly.
 
@@ -125,7 +125,7 @@ Software design has always been valuable, but it has been hard to argue for. *Be
 
 That answer is rarely a precise number. But it is concrete enough to evaluate against and to lose a debate to. Design stops being something senior engineers gesture at and becomes something teams can reason about.
 
-For individual programmers, this changes what is worth practicing. The established design principles and patterns — SOLID, DDD, clean architecture, etc. — do not become less valuable; each of them is a tested answer to manage context cost. Beyond the principles, one habit compounds: notice the context you are silently carrying while you make a change — the assumption you held in your head, the dependency you remembered, the prior decision you trusted without re-deriving — and push as much of it as possible into the artifact, so the next modifier does not have to rediscover what you already worked out. It is a small habit, but over time it is how good design stops being an abstract discipline and becomes a daily reflex.
+For individual programmers, this changes what is worth practicing. The established design principles and patterns — SOLID, DDD, clean architecture, etc. — do not become less valuable; each of them is a tested answer to manage context cost. Beyond the principles, one habit compounds: notice the context you are silently carrying while you make a change — the assumption you held in your head, the dependency you remembered, the prior decision you trusted without re-deriving — and push as much of it as possible into the artifact, so the next reader does not have to rediscover what you already worked out. It is a small habit, but over time it is how good design stops being an abstract discipline and becomes a daily reflex.
 
 ## The future does not bypass context
 

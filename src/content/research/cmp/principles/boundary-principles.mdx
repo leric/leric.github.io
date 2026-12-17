@@ -1,6 +1,6 @@
 ---
 title: "Boundary Principles: Hiding Context, Not Code"
-description: "Boundary principles are context operators on depth — semantic contracts that let modifiers stop without loading implementation details behind them."
+description: "Boundary principles are context operators on depth — semantic contracts that let readers stop without loading implementation details behind them."
 book: cmp
 part: principles
 order: 1
@@ -25,7 +25,7 @@ Real systems are less clean. Every abstraction has a cost. Every boundary charge
 
 In CMP, a design principle is not a style preference. It is a **context operator**: a way of organizing context for cheaper future modifications. Different principles operate on different shapes of context.
 
-Boundary principles primarily operate on **Depth**. They try to stop a modifier from digging further into implementation details. Locality principles primarily operate on **Breadth**. They merge duplicate logic together, or create an index over related modification points, so scattered decisions can be found, compared, and changed together. This essay focuses on the first family: boundary principles.
+Boundary principles primarily operate on **Depth**. They try to stop a reader from digging further into implementation details. Locality principles primarily operate on **Breadth**. They merge duplicate logic together, or create an index over related modification points, so scattered decisions can be found, compared, and changed together. This essay focuses on the first family: boundary principles.
 
 ## A Boundary Hides Context, Not Code
 
@@ -35,17 +35,17 @@ Those are places where a boundary may appear. They are not the boundary itself.
 
 A module can simply move complexity into another directory. An interface can mirror every method of a provider. A facade can add one more hop before the reader reaches the real implementation. These structures may hide code, but they do not necessarily reduce the context required for modification.
 
-A real boundary is not created by separation. It is created when the modifier no longer needs to keep digging into details.
+A real boundary is not created by separation. It is created when the reader no longer needs to keep digging into details.
 
 For a boundary to hold, three things must be true:
 
 1. It abstracts a responsibility.
 2. It expresses that responsibility as a contract.
-3. The modifier can reason from that contract without crossing into the implementation behind it.
+3. The reader can reason from that contract without crossing into the implementation behind it.
 
 > A nominal boundary hides code. A semantic boundary hides context.
 
-The distinction matters. A nominal boundary can make the architecture diagram look cleaner while still forcing the modifier to load implementation details, historical assumptions, and provider-specific behavior. A semantic boundary changes the shape of context acquisition. The modifier reaches the boundary and already has enough context to perform the modification reliably.
+The distinction matters. A nominal boundary can make the architecture diagram look cleaner while still forcing the engineer or agent to load implementation details, historical assumptions, and provider-specific behavior. A semantic boundary changes the shape of context acquisition. The reader reaches the boundary and already has enough context to perform the modification reliably.
 
 ## A Good Name Is the Shortest Contract
 
@@ -53,7 +53,7 @@ A responsibility also needs a good name.
 
 A contract is not only a method signature or a type definition. The name of the responsibility is part of the contract. In fact, it is often the shortest, most frequently referenced, and most widely propagated part of the contract.
 
-A good name compresses a set of assumptions into a reusable token. When a modifier sees the name, they can activate existing domain knowledge and engineering experience, then continue reasoning from the concept the name represents.
+A good name compresses a set of assumptions into a reusable token. When a reader sees the name, they can activate existing domain knowledge and engineering experience, then continue reasoning from the concept the name represents.
 
 This is similar to prompting an LLM. A precise term can be more effective than a long explanation because it activates a whole region of learned structure. Humans work similarly. A name like `Cache` immediately brings to mind source of truth, TTL, stale data, misses, invalidation, and fallback. `Transaction` brings commit, rollback, isolation, and failure boundaries. In the business domain, `Cart`, `Order`, and `Invoice` each carry a different set of rules and constraints.
 
@@ -110,9 +110,9 @@ OCP is also a consequence, not a starting point. When the contract's axis matche
 
 The discussion so far used SOLID, interfaces, and subtypes because they are familiar boundary carriers in software design. But boundary principles are not OOP principles.
 
-From CMP's perspective, anything that limits the scope of context acquisition can be a boundary. An event payload can be a boundary: consumers depend on the event semantics without needing to know which internal state transitions the publisher went through. An HTTP API is obviously a boundary: a public contract. A state machine can be a boundary: it compresses a workflow into finite states and legal transitions, so the modifier can focus on a single state and its outgoing transitions, rather than untangling how the pieces might interact across the entire system.
+From CMP's perspective, anything that limits the scope of context acquisition can be a boundary. An event payload can be a boundary: consumers depend on the event semantics without needing to know which internal state transitions the publisher went through. An HTTP API is obviously a boundary: a public contract. A state machine can be a boundary: it compresses a workflow into finite states and legal transitions, so the reader can focus on a single state and its outgoing transitions, rather than untangling how the pieces might interact across the entire system.
 
-Functional programming offers many boundary carriers as well. `Option` / `Maybe` puts absence into the type, so a modifier does not need to search the implementation for where null might appear. `Either` / `Result` turns failure paths into explicit contracts, so callers reason in terms of success and failure rather than tracing where exceptions might be thrown. Algebraic data types and pattern matching compress a set of possible states into a closed set of cases, making the required handling visible at the boundary.
+Functional programming offers many boundary carriers as well. `Option` / `Maybe` puts absence into the type, so a caller does not need to search the implementation for where null might appear. `Either` / `Result` turns failure paths into explicit contracts, so callers reason in terms of success and failure rather than tracing where exceptions might be thrown. Algebraic data types and pattern matching compress a set of possible states into a closed set of cases, making the required handling visible at the boundary.
 
 Other boundaries look even less like "code boundaries": SQL, Terraform, Kubernetes YAML, permission rules, validation rules, contract tests. They compress data access, infrastructure changes, deployment behavior, authorization decisions, input constraints, and cross-service agreements into languages or executable checks.
 
@@ -128,7 +128,7 @@ Boundaries commonly fail in five ways.
 
 The first failure mode is that the assumed modification stream never arrives.
 
-Many abstractions are built around a future story: we may switch payment providers, support multiple storage backends, add more execution engines. So the system grows adapters, interfaces, configuration layers, and names in advance. But if those changes never happen, the boundary remains pure cost. Every modifier must understand the abstraction, then discover there is only one implementation behind it. The boundary did not reduce Depth. It routed everyone through a detour.
+Many abstractions are built around a future story: we may switch payment providers, support multiple storage backends, add more execution engines. So the system grows adapters, interfaces, configuration layers, and names in advance. But if those changes never happen, the boundary remains pure cost. Every reader must understand the abstraction, then discover there is only one implementation behind it. The boundary did not reduce Depth. It routed everyone through a detour.
 
 The second failure mode is that change arrives along a different axis.
 
@@ -140,7 +140,7 @@ A payment interface that still requires callers to understand Stripe error codes
 
 The fourth failure mode is misleading naming.
 
-A good name is a context package, but the package must match the contents. Calling an authoritative data source a `Cache`, a non-rollbackable flow a `Transaction`, or a freely editable object an `Invoice` causes modifiers to reason from the wrong shared understanding. The most dangerous boundary is not one with no contract. It is one whose contract looks trustworthy while violating the community's expectations at a critical point.
+A good name is a context package, but the package must match the contents. Calling an authoritative data source a `Cache`, a non-rollbackable flow a `Transaction`, or a freely editable object an `Invoice` causes readers to reason from the wrong shared understanding. The most dangerous boundary is not one with no contract. It is one whose contract looks trustworthy while violating the community's expectations at a critical point.
 
 The fifth failure mode is hiding information that should have remained visible.
 
@@ -154,4 +154,4 @@ One sentence captures boundary principles:
 
 It does not prescribe interfaces, modules, services, schemas, protocols, or types. It prescribes responsibility contracts to exclude implementation details, collaborator construction, provider-specific behavior, and caller-specific assumptions from the required context of future modifications.
 
-The next group of principles shifts from Depth to Breadth. DRY, cohesion, and SRP are less about stopping a modifier from digging into details, and more about connecting related modification points: how repeated judgments are merged, how scattered context becomes discoverable, and how a set of related changes gets an index.
+The next group of principles shifts from Depth to Breadth. DRY, cohesion, and SRP are less about stopping a reader from digging into details, and more about connecting related modification points: how repeated judgments are merged, how scattered context becomes discoverable, and how a set of related changes gets an index.

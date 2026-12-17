@@ -15,7 +15,7 @@ lang: en
 
 Software architecture is often described through its visible structures: layers, modules, services, components, dependency directions, interfaces, adapters, and boundaries. These descriptions are useful, but they easily make architecture look like a static arrangement of boxes.
 
-From the perspective of the CMP, architecture is not primarily about what the system looks like. It is about where a modifier should go when the system needs to change.
+From the perspective of the CMP, architecture is not primarily about what the system looks like. It is about where an engineer or agent should go when the system needs to change.
 
 When a developer or an AI coding agent starts a modification, the architectural question is not abstract. It is immediate:
 
@@ -29,7 +29,7 @@ This is the practical value of architecture.
 
 Architecture is a context-routing system.
 
-It earns its cost when it makes decision placement predictable. It tells future modifiers how to acquire sufficient context without turning every modification into a full-codebase search.
+It earns its cost when it makes decision placement predictable. It tells future readers how to acquire sufficient context without turning every modification into a full-codebase search.
 
 A good architecture does not eliminate context. It routes context. It tells us where to start, which paths are legitimate, where related decisions should be found, and where the search is allowed to stop.
 
@@ -39,11 +39,11 @@ A bad architecture may still have all the visible forms of architecture: layers,
 
 CMP starts from a simple claim: software design exists because software must be modified. Correct modification requires sufficient context. A design is better when the sufficient context required for realistic modifications is cheaper to acquire.
 
-At the local level, boundaries reduce traversal depth when their contracts let modifiers stop reading. Locality reduces breadth when related change surfaces are co-located or indexed. Architecture applies the same logic at system scale.
+At the local level, boundaries reduce traversal depth when their contracts let readers stop reading. Locality reduces breadth when related change surfaces are co-located or indexed. Architecture applies the same logic at system scale.
 
 Architecture reduces the cost of unbounded search.
 
-Without architecture, a modifier often has to ask open-ended questions:
+Without architecture, a change author often has to ask open-ended questions:
 
 - Is this rule in the controller, the service, the model, the database trigger, or the frontend?
 - Is this validation duplicated in the API, the UI, the import job, and the reporting pipeline?
@@ -51,19 +51,19 @@ Without architecture, a modifier often has to ask open-ended questions:
 - Is this concept shared across the whole company, or does it mean something different in each domain?
 - Is this behavior owned by the core system, a plugin, a workflow, or an integration?
 
-These are not merely comprehension problems. They are modification risks. If the modifier cannot reliably know where a decision belongs, they cannot know when their context acquisition is complete.
+These are not merely comprehension problems. They are modification risks. If the change author cannot reliably know where a decision belongs, they cannot know when their context acquisition is complete.
 
 Architecture answers these questions by imposing placement rules.
 
 A placement rule says: this kind of decision belongs here, not everywhere. Domain rules belong in the domain owner. Infrastructure details belong behind adapters. Cross-context communication belongs behind published contracts. Feature-specific behavior belongs inside the feature slice. Plugin-specific behavior belongs behind an extension point. Team-owned business capabilities belong inside the owning module or service.
 
-A placement rule routes in two directions. Forward, it tells a modifier where a new decision belongs, so the patch lands where future modifiers will expect it. Backward, it tells a modifier where an existing capability would already live, so they can look for a reusable implementation before building another one. The same rule that answers "where should this go?" also answers "does this already exist?"
+A placement rule routes in two directions. Forward, it tells an implementer where a new decision belongs, so the patch lands where future readers will expect it. Backward, it tells them where an existing capability would already live, so they can look for a reusable implementation before building another one. The same rule that answers "where should this go?" also answers "does this already exist?"
 
-Reuse depends on that backward direction. When a capability has a predictable home, checking whether it already exists is a bounded lookup. When it does not, the question "has someone already built this?" becomes another unbounded search, and a modifier working under context cost will rationally stop searching and write a fresh copy. Duplication is not always a lapse of discipline: unintended duplication of shared capabilities is the backward-search failure of a missing placement rule.
+Reuse depends on that backward direction. When a capability has a predictable home, checking whether it already exists is a bounded lookup. When it does not, the question "has someone already built this?" becomes another unbounded search, and an implementer working under context cost will rationally stop searching and write a fresh copy. Duplication is not always a lapse of discipline: unintended duplication of shared capabilities is the backward-search failure of a missing placement rule.
 
-When placement rules hold, the modifier can route their search. They can start in a bounded region. They can ignore unrelated regions. They can stop at trustworthy boundaries. The system becomes cheaper to modify not because there is less code, but because the required context is easier to find.
+When placement rules hold, the reader can route their search. They can start in a bounded region. They can ignore unrelated regions. They can stop at trustworthy boundaries. The system becomes cheaper to modify not because there is less code, but because the required context is easier to find.
 
-When placement rules do not hold, the modifier cannot trust the architecture. They first look where the architecture says the decision should be, then search everywhere else anyway. At that point, the architecture has become pure carrying depth: the system still pays the cost of its structure, but loses the search-reduction benefit.
+When placement rules do not hold, the reader cannot trust the architecture. They first look where the architecture says the decision should be, then search everywhere else anyway. At that point, the architecture has become pure carrying depth: the system still pays the cost of its structure, but loses the search-reduction benefit.
 
 ## Architecture Selection Is Modification-Pattern Matching
 
@@ -109,17 +109,17 @@ The routing promise is clear:
 - domain behavior should not require loading framework, database, UI, or transport context;
 - infrastructure changes should not rewrite domain policy.
 
-This is why these architectures place ports, adapters, interfaces, repositories, controllers, gateways, and use cases around a policy core. The value is not the shape of the diagram. The value is that a modifier can ask: am I changing policy or mechanism?
+This is why these architectures place ports, adapters, interfaces, repositories, controllers, gateways, and use cases around a policy core. The value is not the shape of the diagram. The value is that a change author can ask: am I changing policy or mechanism?
 
 If the answer is policy, the search should move toward the domain or use-case layer. If the answer is mechanism, the search should move toward adapters and infrastructure. The routing topology works when this distinction is stable.
 
-For example, suppose a pricing rule changes. In a well-routed system, the modifier should not need to inspect HTTP controllers, ORM mapping details, framework annotations, database drivers, or frontend state management. Those may be involved in execution, but they should not own the pricing decision. The architecture lets the modifier stop before acquiring irrelevant mechanism context.
+For example, suppose a pricing rule changes. In a well-routed system, the reader should not need to inspect HTTP controllers, ORM mapping details, framework annotations, database drivers, or frontend state management. Those may be involved in execution, but they should not own the pricing decision. The architecture lets the reader stop before acquiring irrelevant mechanism context.
 
 But the same structure can be a bad trade in a simple CRUD system. If most modifications are field-level vertical slices — add a field to the form, validate it, save it, show it in a table — then strict policy/mechanism separation may force every ordinary change through multiple layers, DTOs, ports, mappers, repositories, and adapters. The architecture predicts that policy and mechanism will evolve separately, but the actual modification pattern constantly crosses them together. In that case, the architecture does not route context. It fragments the modification closure.
 
 Clean or Hexagonal Architecture is justified when policy complexity is high enough, and mechanism volatility is independent enough, that separating their acquisition paths reduces more context cost than the boundaries add.
 
-It is over-architecture when the ordinary modification stream is mostly simple vertical CRUD and the added boundaries do not let modifiers stop earlier.
+It is over-architecture when the ordinary modification stream is mostly simple vertical CRUD and the added boundaries do not let readers stop earlier.
 
 ## DDD Bounded Context: Routing Semantic Context
 
@@ -131,13 +131,13 @@ In a large enough business, the same word may mean different things in different
 
 A bounded context routes semantic context.
 
-Its promise is not merely modularity. Its promise is that a modifier working inside one domain should not have to load the entire enterprise model. They should be able to rely on the language, model, invariants, and rules of the local context. When they cross into another context, they should do so through an explicit translation boundary: an API, event, published language, anti-corruption layer, or contract.
+Its promise is not merely modularity. Its promise is that an engineer or agent working inside one domain should not have to load the entire enterprise model. They should be able to rely on the language, model, invariants, and rules of the local context. When they cross into another context, they should do so through an explicit translation boundary: an API, event, published language, anti-corruption layer, or contract.
 
 The routing promise is:
 
 - semantic changes stay inside the owning context;
 - cross-context understanding is routed through explicit contracts;
-- no modifier needs to load a universal model for every local domain change;
+- no reader needs to load a universal model for every local domain change;
 - no external caller should depend on the internal model of another context.
 
 This style is valuable only when the system is large enough for those semantic surfaces to need independent evolution. If the business is small, or if one team can still maintain a single shared model without constant negotiation, bounded contexts may add translation cost before they create real routing value.
@@ -158,10 +158,10 @@ The routing promise is:
 
 - a feature change should be found inside one feature slice;
 - use-case-specific behavior should not be scattered across horizontal layers;
-- the modifier should not need to jump through the whole technical stack to understand one product behavior;
+- the reader should not need to jump through the whole technical stack to understand one product behavior;
 - the closure of a feature-level modification should be local to the slice.
 
-This style is effective in systems where the product is naturally a collection of independent workflows, screens, commands, or user operations. Many internal business applications, SaaS back-office systems, admin panels, workflow tools, approval systems, content-management systems, and reporting portals have this shape. Most changes are not deep changes to a shared domain model. Each change has a recognizable product entry point, a limited rule surface, and a modification closure that mostly belongs to that workflow. The architecture routes context to that slice rather than forcing the modifier through global controller, service, repository, and persistence layers.
+This style is effective in systems where the product is naturally a collection of independent workflows, screens, commands, or user operations. Many internal business applications, SaaS back-office systems, admin panels, workflow tools, approval systems, content-management systems, and reporting portals have this shape. Most changes are not deep changes to a shared domain model. Each change has a recognizable product entry point, a limited rule surface, and a modification closure that mostly belongs to that workflow. The architecture routes context to that slice rather than forcing the implementer through global controller, service, repository, and persistence layers.
 
 Vertical slices become a poor fit when the apparent feature is only the surface of a deeper shared policy. A coupon change, for example, may involve pricing, eligibility, tax, billing, and promotion rules. In such a system, the real owner is not the coupon screen or request handler, but the pricing or promotion policy. Putting that logic into isolated slices would duplicate the decision and make future rule changes harder to acquire.
 
@@ -190,17 +190,17 @@ The routing promise is:
 - a business capability has an owner;
 - most modifications should complete inside the owning module or service;
 - cross-boundary changes should go through contracts, APIs, events, or explicit coordination;
-- modifiers should not need to load unrelated business capabilities to change a local one.
+- readers should not need to load unrelated business capabilities to change a local one.
 
 This style becomes valuable when ownership cost dominates modification cost.
 
 In a small system built by one team, a single codebase with clear modules may be enough. The cost of crossing process boundaries, network calls, deployment pipelines, distributed tracing, eventual consistency, and contract versioning may exceed the benefit.
 
-In a larger organization, however, context cost often becomes socio-technical. The modifier does not merely need to read code. They need to know who owns a rule, which team can approve a change, which service may publish an event, which contract is stable, which database is private, and which assumptions are allowed across boundaries.
+In a larger organization, however, context cost often becomes socio-technical. The change author does not merely need to read code. They need to know who owns a rule, which team can approve a change, which service may publish an event, which contract is stable, which database is private, and which assumptions are allowed across boundaries.
 
 Microservices are justified when hard technical boundaries reduce organizational context cost more than they add distributed-systems cost. They force modification paths to respect team and capability ownership.
 
-But microservices are a bad trade when the actual modification pattern cuts across many services for ordinary changes. Then every feature becomes distributed modification. The modifier must acquire context across network boundaries, data ownership boundaries, deployment boundaries, monitoring systems, and team responsibilities. The architecture multiplies context cost instead of reducing it.
+But microservices are a bad trade when the actual modification pattern cuts across many services for ordinary changes. Then every feature becomes distributed modification. The implementer must acquire context across network boundaries, data ownership boundaries, deployment boundaries, monitoring systems, and team responsibilities. The architecture multiplies context cost instead of reducing it.
 
 A Modular Monolith is often the intermediate routing topology. It can make ownership visible without forcing every boundary to become a distributed-systems boundary.
 
@@ -217,17 +217,17 @@ The routing promise is:
 - new capability should be added through an extension point;
 - the core should not need to be modified for every new variant;
 - plugin metadata, manifests, registries, or contracts should index all participants;
-- the modifier should know exactly where a new extension belongs.
+- the implementer should know exactly where a new extension belongs.
 
 This is a strong context-routing pattern. The architecture turns repeated breadth into indexed extension.
 
 Without a plugin architecture, every new provider or capability may require editing core dispatch logic, configuration, UI options, permission checks, documentation, tests, and deployment logic. The modification closure is broad.
 
-With a plugin architecture, the modifier follows a predictable route: implement the contract, declare metadata, register the plugin, add tests, and let the core discover it through the extension mechanism. The closure may still include several artifacts, but the architecture makes them reachable.
+With a plugin architecture, the implementer follows a predictable route: implement the contract, declare metadata, register the plugin, add tests, and let the core discover it through the extension mechanism. The closure may still include several artifacts, but the architecture makes them reachable.
 
 The failure mode is wrong-shape extensibility.
 
-If the future variation axis is not yet known, designing a plugin system too early can freeze the wrong boundary. The extension point exposes the wrong contract, requires the wrong lifecycle, hides the wrong assumptions, or supports the wrong type of variation. Future modifiers then fight the plugin architecture instead of using it.
+If the future variation axis is not yet known, designing a plugin system too early can freeze the wrong boundary. The extension point exposes the wrong contract, requires the wrong lifecycle, hides the wrong assumptions, or supports the wrong type of variation. Future authors then fight the plugin architecture instead of using it.
 
 Plugin Architecture is justified when the variation axis is stable and repeated.
 
@@ -250,7 +250,7 @@ The routing promise is:
 - feature modifications follow component-system composition rather than class hierarchy traversal;
 - adding a capability means composing entities with the relevant components and systems.
 
-This reduces context cost when the domain is combinatorial. The modifier does not ask, "Which subclass owns this behavior?" They ask, "Which component represents this state, and which system processes it?"
+This reduces context cost when the domain is combinatorial. The developer does not ask, "Which subclass owns this behavior?" They ask, "Which component represents this state, and which system processes it?"
 
 The architecture is justified when future changes are hard to predict along a single taxonomy but repeatedly combine orthogonal capabilities.
 
@@ -268,25 +268,25 @@ These choices are not mutually exclusive at every scale. A system may use bounde
 
 A working architecture therefore makes context bounded, discoverable, and trustworthy.
 
-Bounded means context paths have borders. The modifier knows where to start and where to stop. A pricing rule belongs in the pricing domain. A payment provider belongs behind the payment integration port. A plugin belongs behind an extension point. A shipping concept belongs inside the shipping domain.
+Bounded means context paths have borders. The reader knows where to start and where to stop. A pricing rule belongs in the pricing domain. A payment provider belongs behind the payment integration port. A plugin belongs behind an extension point. A shipping concept belongs inside the shipping domain.
 
-Discoverable means related surfaces are reachable, in two directions. Forward, the modifier can find the rest of the closure — the artifacts that must change together — through names, types, tests, registries, schemas, contracts, ownership records, dependency rules, or architecture tests. Backward, the modifier can find what already exists before building something new, learning whether a rule, capability, or helper has already been implemented and where. The relationship among artifacts is recorded in the system, not merely remembered by a senior engineer.
+Discoverable means related surfaces are reachable, in two directions. Forward, the change author can find the rest of the closure — the artifacts that must change together — through names, types, tests, registries, schemas, contracts, ownership records, dependency rules, or architecture tests. Backward, they can find what already exists before building something new, learning whether a rule, capability, or helper has already been implemented and where. The relationship among artifacts is recorded in the system, not merely remembered by a senior engineer.
 
-Trustworthy means the paths can be relied upon. This is the most important property. If modifiers do not trust the architecture, they will route around it. They will search everywhere, read through every layer, distrust every boundary, and duplicate decisions for local convenience.
+Trustworthy means the paths can be relied upon. This is the most important property. If readers do not trust the architecture, they will route around it. They will search everywhere, read through every layer, distrust every boundary, and duplicate decisions for local convenience.
 
-Architecture truly works only when it allows modifiers to stop searching.
+Architecture truly works only when it allows readers to stop searching.
 
 This stopping power is the real payoff. A boundary that cannot stop traversal is only indirection. A layer that does not predict decision placement is only a folder. A service boundary that does not align with ownership is only distributed overhead. A plugin contract that does not match the real variation axis is only ceremony.
 
-The test of architecture is not whether the diagram looks clean. The test is whether future modifiers can acquire sufficient context through the routes the architecture claims to provide.
+The test of architecture is not whether the diagram looks clean. The test is whether future engineers and agents can acquire sufficient context through the routes the architecture claims to provide.
 
 ## Reusable Capabilities Need a Home
 
 The discoverable property carries a sharp consequence that is easy to miss. Reuse is only possible when existing capabilities can be found, and finding them depends on placement rules and ownership.
 
-Most of the styles above route domain decisions, and domain decisions come with natural owners: pricing logic lives in the pricing domain, shipping logic in shipping. Cross-cutting capabilities — a date formatter, a retry wrapper, a parsing helper, a validation primitive — have no domain to anchor them. The fix is ordinary: a `tools` or `utility` module with a clear owner usually keeps them findable. The point is that this placement rule and its ownership are themselves part of the architecture. When the architecture defines where such capabilities live and who owns them, a modifier checks one predictable place before writing their own. When it leaves that undefined, there is no first place to check, and duplication becomes the structural default rather than a discipline failure.
+Most of the styles above route domain decisions, and domain decisions come with natural owners: pricing logic lives in the pricing domain, shipping logic in shipping. Cross-cutting capabilities — a date formatter, a retry wrapper, a parsing helper, a validation primitive — have no domain to anchor them. The fix is ordinary: a `tools` or `utility` module with a clear owner usually keeps them findable. The point is that this placement rule and its ownership are themselves part of the architecture. When the architecture defines where such capabilities live and who owns them, an implementer checks one predictable place before writing their own. When it leaves that undefined, there is no first place to check, and duplication becomes the structural default rather than a discipline failure.
 
-This becomes a concrete requirement on architecture. A reusable capability must have a predictable placement rule and a clear owner, even when it belongs to no domain — a shared kernel, a utility module with a named owner, a registry, or an index that keeps it reachable. Discoverability is the precondition for reuse, and placement and ownership are the precondition for discoverability. An architecture can route every domain decision flawlessly and still accumulate duplication if it leaves its shared capabilities homeless, because the cheapest correct-looking action for each modifier is to build their own.
+This becomes a concrete requirement on architecture. A reusable capability must have a predictable placement rule and a clear owner, even when it belongs to no domain — a shared kernel, a utility module with a named owner, a registry, or an index that keeps it reachable. Discoverability is the precondition for reuse, and placement and ownership are the precondition for discoverability. An architecture can route every domain decision flawlessly and still accumulate duplication if it leaves its shared capabilities homeless, because the cheapest correct-looking action for each implementer is to build their own.
 
 An agent makes this requirement easy to verify. Whenever a modification searches for an existing capability, fails to find an authoritative one, and creates a fresh implementation, its search path exposes an unowned capability: a reusable concern with no discoverable home. Each occurrence marks a placement rule the architecture has yet to define.
 
@@ -300,19 +300,19 @@ Architectural corrosion is routing failure.
 
 The immediate shortcut often looks harmless. The current diff is smaller. The task finishes faster. No visible disaster occurs. But the placement rule has been weakened.
 
-A domain rule placed in a controller teaches future modifiers that rules might live in controllers. A persistence assumption inside a domain model teaches them that mechanism context may leak inward. A cross-context shortcut through a shared table teaches them that semantic boundaries cannot be trusted. A query projection that duplicates a command invariant teaches them that read models may secretly own correctness.
+A domain rule placed in a controller teaches future readers that rules might live in controllers. A persistence assumption inside a domain model teaches them that mechanism context may leak inward. A cross-context shortcut through a shared table teaches them that semantic boundaries cannot be trusted. A query projection that duplicates a command invariant teaches them that read models may secretly own correctness.
 
 Each violation does two things.
 
-First, it creates local hidden breadth. The decision now lives in a place where future modifiers may not look.
+First, it creates local hidden breadth. The decision now lives in a place where future change authors may not look.
 
-Second, it weakens the global routing topology. Future modifiers can no longer trust that similar decisions live where the architecture says they should live.
+Second, it weakens the global routing topology. Future readers can no longer trust that similar decisions live where the architecture says they should live.
 
 This is why small architectural violations have disproportionate cost. The damage is not only the local line of code. The damage is loss of routing trust.
 
-The effect is similar to trust-based businesses. A bank, an insurer, an exchange, or a certification authority does not survive merely by completing individual transactions. Its value depends on the belief that its promises can be relied upon. A small breach of trust is not evaluated only by the size of that breach; it raises the larger question of whether the whole institution can still be trusted. Architecture has the same property. Once a modifier finds one domain rule hidden in a controller, the question is no longer just about that rule. It becomes: where else might the architecture be lying?
+The effect is similar to trust-based businesses. A bank, an insurer, an exchange, or a certification authority does not survive merely by completing individual transactions. Its value depends on the belief that its promises can be relied upon. A small breach of trust is not evaluated only by the size of that breach; it raises the larger question of whether the whole institution can still be trusted. Architecture has the same property. Once a reader finds one domain rule hidden in a controller, the question is no longer just about that rule. It becomes: where else might the architecture be lying?
 
-Once trust is lost, modifiers pay twice. They still pay the carrying depth of the architecture: layers, services, interfaces, contracts, adapters, tests, deployment units. But they no longer get the benefit of bounded search. They must search both inside and outside the official route.
+Once trust is lost, readers pay twice. They still pay the carrying depth of the architecture: layers, services, interfaces, contracts, adapters, tests, deployment units. But they no longer get the benefit of bounded search. They must search both inside and outside the official route.
 
 ## Architectural Drift: When the Prediction Goes Stale
 
@@ -330,7 +330,7 @@ Deciding that an architecture has drifted, and what shape should replace it, is 
 
 Architecture is not used only during design reviews. It is used during every modification.
 
-A modifier begins from an entry point: a failing test, a bug report, a feature request, an API endpoint, a domain rule, a schema field, a UI behavior, a log message, or an event payload.
+A change author begins from an entry point: a failing test, a bug report, a feature request, an API endpoint, a domain rule, a schema field, a UI behavior, a log message, or an event payload.
 
 Then they acquire context. They follow names, types, tests, call chains, dependency edges, schemas, ownership notes, documentation, registries, and runtime behavior. They encounter boundaries and decide whether to trust them. They cross some boundaries and stop at others. They identify the owner of the decision. Finally, they place the patch somewhere.
 
@@ -339,10 +339,10 @@ That path is not incidental. It is an empirical sample of the architecture's rou
 A modification reveals whether the architecture actually works:
 
 - Did the natural entry point lead to the right owner?
-- Did the boundary contract let the modifier stop?
+- Did the boundary contract let the reader stop?
 - Did the required closure become discoverable?
-- Did the modifier need global search?
-- Did the final patch land where future modifiers will expect it?
+- Did the implementer need global search?
+- Did the final patch land where future authors will expect it?
 - Did the change strengthen or weaken the placement rule?
 - Did following the route cost more than the change deserved?
 
@@ -356,18 +356,18 @@ AI does not remove the need for architecture. It makes the quality of architectu
 
 The best time to evaluate architecture is immediately after a modification.
 
-At that point, the modifier has fresh evidence. They know which files had to be opened, which boundaries failed to stop traversal, which concepts were hard to locate, which relationships were discoverable, which decisions had unclear ownership, and where the final patch landed.
+At that point, the implementer has fresh evidence. They know which files had to be opened, which boundaries failed to stop traversal, which concepts were hard to locate, which relationships were discoverable, which decisions had unclear ownership, and where the final patch landed.
 
 This makes post-task design reflection a practical architecture maintenance tool.
 
-The reflection does not need to redesign the system. It reads the modifier's path across two questions — whether the modification respected the architecture's routing promises, and what obeying them cost — through four checks:
+The reflection does not need to redesign the system. It reads the implementer's path across two questions — whether the modification respected the architecture's routing promises, and what obeying them cost — through four checks:
 
 - **Locality (Missing Path):** Could the modification closure still be reached through the architecture's intended routes — module ownership, domain boundary, feature slice, registry, schema, or test structure — without falling back to global search or guesswork? Did the change expose a missing architectural index, or duplicate a decision across a boundary without indexing the closure?
 - **Boundaries and routing constraints (Unauthorized Shortcut):** Did the touched boundaries — layer, domain, module, service, adapter, or extension point — still function as trustworthy stopping points, or did the change bypass a contract, introduce a shortcut dependency, reshape a shared boundary for one caller, or weaken an architecture or contract test?
 - **Ownership and placement (Unowned Capability):** Did the patch land in the rightful owner's context, or did local convenience pull a decision out of its home — or expose a capability with no clear owner, inviting future changes to rebuild it elsewhere?
 - **Routing fit (Costly Compliance):** Even when no rule was broken, did following the route cost more than the change deserved — how far did the closure spread, which contracts had to change, and which boundaries had to be read through?
 
-The first three checks protect the architecture's **routing integrity**: whether future modifiers can still trust the official routes. The fourth check, **Costly Compliance**, surfaces potential **drift**: because a single pass cannot always separate drift from a naturally broad change, reflection attaches earlier observations on the same boundary and leaves the judgment to a human who knows the domain.
+The first three checks protect the architecture's **routing integrity**: whether future readers can still trust the official routes. The fourth check, **Costly Compliance**, surfaces potential **drift**: because a single pass cannot always separate drift from a naturally broad change, reflection attaches earlier observations on the same boundary and leaves the judgment to a human who knows the domain.
 
 This kind of reflection is small, yet it targets both failure modes of a living architecture: catching locally reasonable shortcuts before they erode trust, and surfacing recurring compliance friction before an outdated topology hardens into permanent drag.
 

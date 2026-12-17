@@ -81,7 +81,7 @@ They also leave different evidence.
 
 > **Corrosion shows up as violations. Drift shows up as the cost of compliance.**
 
-A diff alone rarely separates them cleanly. A diff may show that a boundary was touched or crossed, but it rarely shows why the shortcut happened—and it hides the search, read-through, and workaround effort paid to stay compliant. Both show up clearly in the route the modifier took.
+A diff alone rarely separates them cleanly. A diff may show that a boundary was touched or crossed, but it rarely shows why the shortcut happened—and it hides the search, read-through, and workaround effort paid to stay compliant. Both show up clearly in the route the implementer took.
 
 ## 5. Read the Action the Agent Just Took
 
@@ -97,7 +97,7 @@ That makes post-task design reflection unusually valuable. It can ask three conc
 - Did context collection receive enough help from names, tests, docs, types, errors, and local structure?
 - Did the model and harness notice and use those routing signals, or did they wander, over-read, under-read, or take a shortcut?
 
-Human development workflows usually preserve the diff and discard this route. A pull request shows what changed. It rarely shows how the modifier found the change location, what misleading paths were explored, which abstractions were hard to discover, or which boundaries felt expensive to respect.
+Human development workflows usually preserve the diff and discard this route. A pull request shows what changed. It rarely shows how the author found the change location, what misleading paths were explored, which abstractions were hard to discover, or which boundaries felt expensive to respect.
 
 Agents create an opportunity to keep that context-routing trace before it evaporates.
 
@@ -122,7 +122,7 @@ Did the agent struggle to find context that should have been easy to reach?
 
 This is a locality signal. The right file, test, registry, helper, or sibling change may already exist, but the codebase did not route the agent there clearly enough. The result is omission risk: related changes fall out of step, existing capabilities get reimplemented, and tests that should guide the change stay disconnected from the work.
 
-The repair is **Locality Repair**: add the smallest useful routing signal so the next modifier can find the existing destination. That might be a comment, registry entry, contract test, README note, naming adjustment, better file placement, or nearby pointer to the canonical implementation.
+The repair is **Locality Repair**: add the smallest useful routing signal so the next reader can find the existing destination. That might be a comment, registry entry, contract test, README note, naming adjustment, better file placement, or nearby pointer to the canonical implementation.
 
 ### 6.2. Unauthorized Shortcut
 
@@ -199,7 +199,7 @@ The first two can often produce a small fix. The third should usually produce a 
 
 Drift raises that bar even further. Deciding that an architecture has drifted, and what should replace it, is **what**-level work of the hardest kind. It means recognizing that the domain's concepts or the system's real changes have moved, and redrawing boundaries to match. No check settles that. It takes a human with architectural judgment, and agentic engineering raises the demand for that judgment instead of lowering it.
 
-What reflection owes that human is evidence. Architects used to sense drift firsthand: they made the changes themselves and felt a boundary getting in the way. When agents make the changes, a human sees a stream of modifications that each pass their checks. The friction is still there, but it is felt by a modifier that forgets it when the session ends. Carrying that friction—together with its brief history—to the person who owns the design is reflection's job. Deciding what to do about it is not.
+What reflection owes that human is evidence. Architects used to sense drift firsthand: they made the changes themselves and felt a boundary getting in the way. When agents make the changes, a human sees a stream of modifications that each pass their checks. The friction is still there, but it is felt by an agent that forgets it when the session ends. Carrying that friction—together with its brief history—to the person who owns the design is reflection's job. Deciding what to do about it is not.
 
 This keeps the **what / how** boundary intact. Humans remain responsible for behavior, contracts, boundaries, ownership, and design intent. Agents can handle the **how** inside those constraints: implement, test, refine, and use TDD to grind through the mechanical details.
 
@@ -207,7 +207,7 @@ Reliable collaboration depends on that division of labor. The agent must learn t
 
 ## 9. Why This Answers the Fear
 
-The fear is that AI will mess up the codebase. A patch passes tests, the diff looks reasonable, and the immediate task is done. Over time, the next change becomes harder because the relevant context is harder to find: the right files are less obvious, the right boundary is less visible, the existing capability is harder to reuse, and the human reviewer has to reconstruct more of the system before trusting the change. That is the maintainability failure CMP is built to address: the codebase stops routing future modifiers toward all the context they need.
+The fear is that AI will mess up the codebase. A patch passes tests, the diff looks reasonable, and the immediate task is done. Over time, the next change becomes harder because the relevant context is harder to find: the right files are less obvious, the right boundary is less visible, the existing capability is harder to reuse, and the human reviewer has to reconstruct more of the system before trusting the change. That is the maintainability failure CMP is built to address: the codebase stops routing future engineers and agents toward all the context they need.
 
 Post-task design reflection answers that fear by turning every modification into a small context-routing review.
 

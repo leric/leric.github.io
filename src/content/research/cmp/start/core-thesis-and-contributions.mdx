@@ -22,7 +22,7 @@ The central contribution proposed by this series is a **common evaluation criter
 ## Five connected claims
 
 1. **Evaluate design against realistic modifications.** Software evolves through changes. Name the changes a system must support before judging its structure.
-2. **Correct modification requires sufficient context.** The modifier needs the facts that establish intended behavior, preserved constraints, and completeness. A cheaper but insufficient context does not satisfy the criterion.
+2. **Correct modification requires sufficient context.** The person or agent making the change needs the facts that establish intended behavior, preserved constraints, and completeness. A cheaper but insufficient context does not satisfy the criterion.
 3. **Acquiring that context has a cost that design can change.** Context Cost provides a common basis for comparing design choices that otherwise appeal to different principles.
 4. **Design changes how context is acquired.** Reduce, Relocate, Index, and Check describe transformations of that work. A type, contract, test, or index may add text while making required knowledge cheaper to find, understand, or verify.
 5. **The better choice depends on the modification pattern.** A structure that pays for recurring integration changes can impose needless cost on a small, stable tool. No architectural style wins independently of the changes it must support.
@@ -44,17 +44,17 @@ One naming collision needs a note. In CMP, depth is a cost, so less is better. O
 | | *A Philosophy of Software Design* | CMP |
 |---|---|---|
 | Unit of analysis | Complexity of the structure | Cost of acquiring sufficient context for a correct modification |
-| Relative to | Time spent in each part of the system | The kinds of change the system must support, and what the modifier already knows |
+| Relative to | Time spent in each part of the system | The kinds of change the system must support, and what the change author already knows |
 | Evidence | Red flags noticed while designing and reading code | Also the finished modification: the closure it touched and the route it took |
 
 - **The kind of change matters, not only its frequency.** Ousterhout weights complexity by how much time developers spend in each part. CMP adds that one structure can be cheap for one kind of change and expensive for another. A deep module pays off when realistic changes stay behind its interface, and becomes a detour when they keep needing what it hides ([Boundary Principles](/research/cmp/principles/boundary-principles/)).
-- **The modifier matters.** Context the modifier already holds costs almost nothing to acquire. That is why a stable mainstream framework can be cheap to modify despite its implicit behavior, while a project-specific convention is a cold start every time ([The Cost of Modification](/research/cmp/foundations/the-cost-of-modification/)).
-- **The prediction can be checked.** Which modifications a system must realistically support is a prediction, and it stays a human judgment. Reframing comprehension as **context acquisition**—an external process of finding artifacts, following routes, stopping at boundaries, and verifying completeness—makes that prediction testable. At the end of a real task, the [modification closure](/research/cmp/shape/breadth/) is directly observable, because the modifier had to acquire it to finish ([Locality Principles](/research/cmp/principles/locality-principles/)). An agent's execution trace shows where the codebase failed to guide the change, and a route that keeps costing more to follow than the change deserves is evidence that the prediction behind it has gone stale ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)).
+- **Who makes the change matters.** Context the reader already holds costs almost nothing to acquire. That is why a stable mainstream framework can be cheap to modify despite its implicit behavior, while a project-specific convention is a cold start every time ([The Cost of Modification](/research/cmp/foundations/the-cost-of-modification/)).
+- **The prediction can be checked.** Which modifications a system must realistically support is a prediction, and it stays a human judgment. Reframing comprehension as **context acquisition**—an external process of finding artifacts, following routes, stopping at boundaries, and verifying completeness—makes that prediction testable. At the end of a real task, the [modification closure](/research/cmp/shape/breadth/) is directly observable, because the implementer had to acquire it to finish ([Locality Principles](/research/cmp/principles/locality-principles/)). An agent's execution trace shows where the codebase failed to guide the change, and a route that keeps costing more to follow than the change deserves is evidence that the prediction behind it has gone stale ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)).
 ## Where this changes a design decision
 
 ### Similar code, different knowledge
 
-Two forms may use similar validation code but serve independently changing business rules. Extracting a shared validator reduces duplication. It can also force each future modifier to understand both policies and the flags distinguishing them. Under CMP, keeping the rules separate can be preferable when they change independently. If both forms express one invariant that must always change together, a shared owner with discoverable callers can instead reduce omission risk. The decision turns on shared knowledge and modification closure, not textual similarity alone.
+Two forms may use similar validation code but serve independently changing business rules. Extracting a shared validator reduces duplication. It can also force each future change author to understand both policies and the flags distinguishing them. Under CMP, keeping the rules separate can be preferable when they change independently. If both forms express one invariant that must always change together, a shared owner with discoverable callers can instead reduce omission risk. The decision turns on shared knowledge and modification closure, not textual similarity alone.
 
 ### An interface must earn its boundary
 
@@ -75,7 +75,7 @@ Current contracts, configuration, and ownership should make current behavior und
 
 ## What remains to be established
 
-This series presents a design argument and worked examples. It does not establish a universally calibrated metric or demonstrate that every CMP-guided change improves outcomes. Comparing designs requires comparable tasks and correctness standards, with the modifier's capabilities and tools accounted for. File counts, tokens, and tool calls are partial observations; none establishes sufficiency by itself.
+This series presents a design argument and worked examples. It does not establish a universally calibrated metric or demonstrate that every CMP-guided change improves outcomes. Comparing designs requires comparable tasks and correctness standards, with the implementer's capabilities and tools accounted for. File counts, tokens, and tool calls are partial observations; none establishes sufficiency by itself.
 
 ## Check an interpretation
 
