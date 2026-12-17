@@ -17,11 +17,11 @@ How do we make coding agents reliable on real production codebases?
 
 Most of the industry treats that as a two-variable problem: build stronger **models** (deeper reasoning, longer context windows) and engineer better **harnesses** (sharper prompts, richer tools, semantic retrieval, <abbr title="Abstract Syntax Tree">AST</abbr> code graphs, tighter test-and-retry loops). Both matter, and both are advancing rapidly.
 
-Yet reliability rests on a third pillar that receives far less attention: **the codebase itself**. A coding agent does not operate in a vacuum; it operates inside the structure, contracts, and conventions of the repository you hand it. Treating the codebase as a passive backdrop leaves an entire class of failures untouched—failures that neither smarter models nor better harnesses can cleanly resolve from the outside.
+Yet reliability rests on a third pillar that receives far less attention: **the codebase itself**. A coding agent does not operate in a vacuum; it operates inside the structure, contracts, and conventions of the repository you hand it. Treating the codebase as a passive backdrop leaves an entire class of failures untouched: failures that neither smarter models nor better harnesses can cleanly resolve from the outside.
 
 ## Same ticket, different context
 
-Take a routine product ticket: add a new payment method—say, Apple Pay—to checkout.
+Take a routine product ticket: add a new payment method, say Apple Pay, to checkout.
 
 In a mature codebase, a five-year veteran might land the change safely in an afternoon. Not because the system is simple, but because years of accumulated modification context are already cached in their head. They remember why payment handling is split across three services, know that the gateway interface hides a card-specific retry quirk, recall the hallway conversation two years ago about an enterprise customer's undocumented billing-export column order, and know by reflex to check settlement grouping, refunds, and analytics before opening a PR.
 
@@ -30,7 +30,7 @@ Now hand that exact ticket to a frontier coding agent equipped with a modern har
 The agent searches the repository, reads the checkout handler, adds `apple_pay` to the payment union, wires the new handler, and adds unit tests. Everything compiles. CI goes green. The diff reads like something a competent engineer would write. Yet three subtle failures can ship inside that clean-looking PR:
 
 - **An untrustworthy boundary traps it (<abbr title="How much local context a reader must traverse to understand and safely edit or call a single artifact">[Depth](/research/cmp/shape/depth/)</abbr>).** The agent calls `PaymentGateway.charge()`, trusting the interface name, without discovering that one concrete implementation silently retries on timeouts and expects a card-specific idempotency key three layers down.
-- **An unindexed closure causes a silent omission (<abbr title="Which co-changing artifacts a change must touch together, and how reliably you can know none are missing">[Breadth](/research/cmp/shape/breadth/)</abbr>).** Nothing in the compiler or test suite links the payment enum across services to settlement report grouping, the refund policy map, or the analytics schema. Because no path leads from the entry point to those files, the agent never opens them—and the <abbr title="The full set of co-changing artifacts that must be considered together for a modification to be correct">modification closure</abbr> ships incomplete.
+- **An unindexed closure causes a silent omission (<abbr title="Which co-changing artifacts a change must touch together, and how reliably you can know none are missing">[Breadth](/research/cmp/shape/breadth/)</abbr>).** Nothing in the compiler or test suite links the payment enum across services to settlement report grouping, the refund policy map, or the analytics schema. Because no path leads from the entry point to those files, the agent never opens them, and the <abbr title="The full set of co-changing artifacts that must be considered together for a modification to be correct">modification closure</abbr> ships incomplete.
 - **An unwritten invariant breaks silently (Implicit context).** The agent cleans up a nearby billing export helper while touching the module, unaware of the undocumented customer format that lived only in team memory.
 
 The durable asymmetry between the veteran engineer and the agent is access to context that lives in heads and conversations rather than in files. Local project knowledge that is not reachable in explicit artifacts is, for practical purposes, absent.
@@ -42,10 +42,10 @@ When an agent ships an *almost right* patch like this, the instinctive response 
 Still, improving the model and the harness cannot cross three structural ceilings imposed by the codebase itself:
 
 1. **You cannot retrieve what is not encoded.** Neither a 10M-token context window nor the best retrieval pipeline can recover a business rule or customer constraint that exists only in a senior engineer's memory.
-2. **More reasoning cannot make an untrustworthy boundary cheap to cross.** When an interface hides provider-specific assumptions or contradicts its own name, a smarter agent faces an ugly trade-off: trust the contract and ship a bug, or abandon modularity and read through every implementation anyway—losing the scaling benefit the boundary existed to provide.
+2. **More reasoning cannot make an untrustworthy boundary cheap to cross.** When an interface hides provider-specific assumptions or contradicts its own name, a smarter agent faces an ugly trade-off: trust the contract and ship a bug, or abandon modularity and read through every implementation anyway, losing the scaling benefit the boundary existed to provide.
 3. **Better search cannot prove completeness.** Semantic search and call graphs help an agent find *likely* related files, not guarantee that every co-changing surface in a modification closure was found when the relationship is purely implicit.
 
-For human teams, these same codebase defects have always existed—they just showed up as diffuse friction: slow onboarding, timid refactoring, and reviews that depend on the one veteran who happens to remember the hidden rule. Agents sharpen that diffuse tax into immediate, visible failure.
+For human teams, these same codebase defects have always existed. They just showed up as diffuse friction: slow onboarding, timid refactoring, and reviews that depend on the one veteran who happens to remember the hidden rule. Agents sharpen that diffuse tax into immediate, visible failure.
 
 > **AI did not create the context problem. It made the bill impossible to ignore.**
 
@@ -55,7 +55,7 @@ That is why codebase design is a co-equal pillar of agentic coding reliability a
 
 In that Apple Pay ticket, three codebase investments would have stopped every failure before merge: a gateway contract that surfaces retry and idempotency semantics explicitly, a completeness test or exhaustive mapping tying every payment method to settlement and refund handling, and a contract test pinning down the customer's billing-export format.
 
-Viewed through context cost, good codebase design is not aesthetics—a label that often loses to shipping pressure in roadmap and pull-request debates. It is the concrete infrastructure that makes the agent's environment navigable and trustworthy:
+Viewed through context cost, good codebase design is not aesthetics (a label that often loses to shipping pressure in roadmap and pull-request debates). It is the concrete infrastructure that makes the agent's environment navigable and trustworthy:
 
 - A **boundary** earns its keep when it lets the reader stop digging into implementation details.
 - A **test** earns its keep when it preserves a behavioral fact no human or agent should have to remember.
@@ -64,12 +64,12 @@ Viewed through context cost, good codebase design is not aesthetics—a label th
 
 The same lens explains why each mechanism fails. A boundary that cannot be trusted adds indirection without reducing reading depth. An architecture that no longer predicts where decisions live becomes pure ceremony. An abstraction built for a change that never arrives becomes over-engineering. A convention that lives only in someone's head becomes tribal knowledge.
 
-Seen from this angle, decades of software engineering craft—SOLID, <abbr title="Domain-Driven Design">DDD</abbr>, Clean Architecture, strong typing, TDD—and the instincts of veteran engineers have not become obsolete in the AI era. They are the proven toolkit for building this third pillar.
+Seen from this angle, decades of software engineering craft (SOLID, <abbr title="Domain-Driven Design">DDD</abbr>, Clean Architecture, strong typing, TDD) and the instincts of veteran engineers have not become obsolete in the AI era. They are the proven toolkit for building this third pillar.
 
 ## One daily habit that compounds
 
 As coding agents take over more implementation, engineering leverage shifts from how fast code is written to how clearly the codebase guides the next change. Beyond any single architectural pattern, one everyday habit compounds across every task:
 
-Notice the context you are silently carrying while you make a change—the assumption you held in your head, the downstream file you remembered to check, the prior decision you trusted without re-deriving—and push as much of it as possible into types, tests, contracts, or explicit indexes so the next human or agent does not have to rediscover what you already worked out.
+Notice the context you are silently carrying while you make a change (the assumption you held in your head, the downstream file you remembered to check, the prior decision you trusted without re-deriving) and push as much of it as possible into types, tests, contracts, or explicit indexes so the next human or agent does not have to rediscover what you already worked out.
 
 To turn that intuition into a systematic design discipline for this third pillar, we start from first principles in [Software Is Made of Modifications](/research/cmp/foundations/software-is-made-of-modifications/).

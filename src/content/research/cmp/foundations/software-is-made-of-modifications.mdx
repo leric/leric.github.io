@@ -1,6 +1,6 @@
 ---
 title: "Software Is Made of Modifications"
-description: "Why software engineering is governed by a continuous stream of modifications—and how public release and non-functional requirements ride on the same cost structure."
+description: "Why software engineering is governed by a continuous stream of modifications, and how public release and non-functional requirements ride on the same cost structure."
 book: cmp
 part: foundations
 order: 1
@@ -17,7 +17,7 @@ Adding a feature, fixing a production bug, reviewing a pull request, and refacto
 
 1. **Find** where the relevant decisions live.
 2. **Understand** what existing behavior and constraints must be preserved.
-3. **Decide** what to edit—and where else must move with it.
+3. **Decide** what to edit, and where else must move with it.
 4. **Confirm** that the change achieved its intent without breaking anything else.
 
 From the second commit onward, almost every engineering act lands on a system that already exists. Useful software is not written once and then kept on life support; it evolves through a continuous stream of modifications.
@@ -26,14 +26,14 @@ From the second commit onward, almost every engineering act lands on a system th
 
 Splitting software work into "development" (creation) and "maintenance" (upkeep) is an accounting convenience that quietly distorts design decisions.
 
-First, it creates **resource misallocation**. When "development" is budgeted as a one-time capital project, teams are rewarded for shipping quickly and deferring structural clarity to a mythical maintenance phase. The code written under ship-fast pressure becomes the codebase every future feature must pass through—charging a recurring tax long before the system is ever called "legacy."
+First, it creates **resource misallocation**. When "development" is budgeted as a one-time capital project, teams are rewarded for shipping quickly and deferring structural clarity to a mythical maintenance phase. The code written under ship-fast pressure becomes the codebase every future feature must pass through, charging a recurring tax long before the system is ever called "legacy."
 
-Second, it obscures **what public release actually changes**. First release is a real milestone: users rely on the system, data accumulates, external integrations form, and uptime guarantees begin to matter. Yet release does not transform creation into a different activity called upkeep. It piles new constraints—backward compatibility, migrations, deprecation cycles, operational risk—onto the exact same modification stream. Release does not change what modification is; it raises the context cost of doing it safely.
+Second, it obscures **what public release actually changes**. First release is a real milestone: users rely on the system, data accumulates, external integrations form, and uptime guarantees begin to matter. Yet release does not transform creation into a different activity called upkeep. It piles new constraints (backward compatibility, migrations, deprecation cycles, operational risk) onto the exact same modification stream. Release does not change what modification is; it raises the context cost of doing it safely.
 
 ## Design Exists for the Next Modification
 
-If useful software lives by changing, then software design is the discipline of shaping a codebase so the modifications it must realistically support remain simpler, safer, and more reliable—for humans and coding agents alike. Its payoff is not deferred to some distant maintenance phase; it compounds on the very next change.
+If useful software lives by changing, then software design is the discipline of shaping a codebase so the modifications it must realistically support remain simpler, safer, and more reliable, for humans and coding agents alike. Its payoff is not deferred to some distant maintenance phase; it compounds on the very next change.
 
-That holds for non-functional requirements as much as for product features. Performance, security, fault tolerance, and data consistency are real requirements that introduce real complexity—caching tiers, concurrency controls, authorization boundaries, retry semantics, isolation zones. When those guarantees matter, design still has to isolate that complexity behind clear, trustworthy boundaries so future changes preserve them without tripping over them by accident. Even when a runtime optimization deliberately trades away local simplicity—denormalizing a table for read latency, or decoupling a write path through an asynchronous queue—the price is still paid in future modification context. Low context cost is what keeps non-functional guarantees intelligible, enforceable, and safe to evolve.
+That holds for non-functional requirements as much as for product features. Performance, security, fault tolerance, and data consistency are real requirements that introduce real complexity: caching tiers, concurrency controls, authorization boundaries, retry semantics, and isolation zones. When those guarantees matter, design still has to isolate that complexity behind clear, trustworthy boundaries so future changes preserve them without tripping over them by accident. Even when a runtime optimization deliberately trades away local simplicity (such as denormalizing a table for read latency, or decoupling a write path through an asynchronous queue), the price is still paid in future modification context. Low context cost is what keeps non-functional guarantees intelligible, enforceable, and safe to evolve.
 
 If every engineering task runs on the same modification stream, the next question becomes concrete: **what actually makes one modification cheap and another expensive?** That brings us to the mechanics of context cost and [The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/).

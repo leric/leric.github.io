@@ -43,11 +43,11 @@ Some depth reflects how hard the problem actually is. A complex business rule ma
 
 Depth has a focal point. The focal artifact may be a function, class, module, interface, endpoint, service, schema, or framework extension point. Depth asks: if this artifact is placed in front of a reader, how much surrounding structure must be loaded before its behavior is clear?
 
-The answer depends on two things together. The first is the code's topology around the artifact — the calls, imports, and references that link its body to the surrounding code. The second is whether the boundaries along that topology carry contracts strong enough to let the reader stop. Topology describes which edges exist; boundaries decide which of those edges have to be crossed. Both are properties of the code as it stands, not of any particular modification task: once you've picked the artifact in question, its depth is fixed by the structure and contracts that already surround it.
+The answer depends on two things together. The first is the code's topology around the artifact — the calls, imports, and references that link its body to the surrounding code. The second is whether the boundaries along that topology carry contracts strong enough to let the reader stop. Topology describes which edges exist; boundaries decide which of those edges have to be crossed. For a cold-start reader (a newcomer or a coding agent without cached project memory), both are anchored in the code as it stands, giving each artifact a relatively stable structural baseline depth compared to the task-dependent breadth we examine next.
 
 ## A Boundary Stops the Reader Only If Its Contract Does the Work
 
-If depth is inherent, design cannot eliminate it. What design can do is decide whether it stops locally.
+Design cannot make genuine domain complexity vanish; what design decides is whether that depth stays contained locally.
 
 Every layer of structure creates a possible stopping point. A function call may be opened. An interface may lead to its implementations. A service may lead to repositories, adapters, and policies. A factory may lead to runtime selection rules. A feature flag may lead to configuration. A framework annotation may lead to lifecycle behavior. A remote client may lead to another system's protocol.
 
@@ -143,7 +143,7 @@ interface PaymentGateway {
 
 </details>
 
-The example above answers its seven questions through several language mechanisms: discriminated unions distinguish `pending`, `unknown`, and `failed`; branded types make `IdempotencyKey` and `Money` impossible to mistake for ordinary strings or numbers; a separate error type carries retryability. And several obligations — that `charge` rejects only on transient errors, that `unknown` must be reconciled via `getStatus`, that no other side effects occur — live in the docstring, not in any type. Comments lack mechanical enforcement — they are not checked and they can drift — but obligations like these cannot be carried any other way, so they remain a necessary part of the contract. How to combine these mechanisms is the task of later boundary principles. For now, the diagnostic is enough: when behavior is not explicit at the boundary, the reader keeps traversing.
+The example above answers its seven questions through several language mechanisms: discriminated unions distinguish `pending`, `unknown`, and `failed`; branded types make `IdempotencyKey` and `Money` impossible to mistake for ordinary strings or numbers; a separate error type carries retryability. And several obligations — that `charge` rejects only on transient errors, that `unknown` must be reconciled via `getStatus`, that no other side effects occur — live in the docstring, not in the signature. While some of these can be tightened further with typed `Result` wrappers or contract tests, concise docstrings remain a necessary part of the contract for guarantees a type system does not express, even though they lack mechanical enforcement and can drift. How to combine these mechanisms is the task of later boundary principles. For now, the diagnostic is enough: when behavior is not explicit at the boundary, the reader keeps traversing.
 
 ## Depth Runs in Both Directions
 
@@ -165,7 +165,7 @@ This is why boundary reliability is more than encapsulation. Encapsulation hides
 
 ## Indirection Redistributes Depth
 
-It would be tempting to read the previous sections as an argument against indirection — every interface, factory, hook, or service is another traversal edge, another place the reader might fail to stop. But indirection is not the opposite of depth, and it is not equivalent to it either.
+It would be tempting to read the previous sections as an argument against indirection — every interface, factory, hook, or service is another traversal edge, another place the reader might fail to stop. But indirection is not the same thing as depth.
 
 A program can have several layers of indirection and still be shallow if each layer carries a reliable contract. A program can have almost no explicit abstraction and still be deep if behavior depends on implicit state, hidden side effects, global conventions, or runtime magic. Indirection does not create or destroy depth; it redistributes it.
 
@@ -185,4 +185,4 @@ For an AI coding agent, it appears in observable traces: larger retrieval sets, 
 
 Within CMP, depth names the local structural cost of understanding behavior around a focal artifact. It explains why a short call site can hide a large comprehension burden, why abstraction can either reduce or increase context cost, and why information hiding only works when a boundary carries a semantic contract.
 
-Good design does not eliminate depth. Some depth is the price of expressing real behavior, and complex domains will legitimately carry more of it. What design can do is place boundaries that partition that depth into regions a reader can comprehend locally. How to design boundaries that do this — responsibility contracts, dependency inversion, interface segregation, substitutability, deep modules, client-shaped abstractions — belongs to the later discussion of boundary principles.
+What design can do is place boundaries that partition genuine domain depth into regions a reader can comprehend locally. How to design boundaries that do this — contracts, dependency inversion, interface segregation, substitutability, deep modules, client-shaped abstractions — belongs to [Boundary Principles](/research/cmp/principles/boundary-principles/).
