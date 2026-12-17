@@ -25,11 +25,11 @@ To use this criterion in real engineering debates rather than as a slogan, we fi
 
 CMP does not rank designs in the abstract; it evaluates them against the plausible stream of modifications a system must support. Because that stream is uncertain, weighting changes requires combining **frequency with risk and impact**. Routine product tweaks matter because they happen often; low-frequency, high-blast-radius changes—security patches, compliance rules, billing migrations—matter because an omission is catastrophic.
 
-Equally important, realistic change streams often **pull along conflicting axes**. A structure that makes adding a new payment provider trivial (one file behind an interface) can make changing a cross-cutting checkout step across all providers more expensive. CMP does not pretend those tensions vanish; it forces the team to state which change axes it is betting on. And while that initial bet stays a human product judgment, it is no longer untestable: every finished task reveals what context it actually had to acquire, and recurring friction along a route is direct evidence that the prediction behind the design has gone stale.
+Equally important, realistic change streams often **pull along conflicting axes**. A structure that makes adding a new payment provider trivial (one file behind an interface) can make changing a cross-cutting checkout step across all providers more expensive. CMP does not pretend those tensions vanish; it forces the team to state which change axes it is betting on. And while that initial bet stays a human product judgment, it is no longer untestable: for frequent changes, every finished task reveals what context it actually had to acquire, and recurring friction along a route is direct evidence that the design's prediction has gone stale. Low-frequency, high-blast-radius paths cannot wait for recurring friction; they require upfront checks, types, or explicit boundaries.
 
 ### 2. Sufficient Context for Correct Modification
 
-Sufficiency and correctness belong together: **sufficient context** means enough facts to bring uncertainty down to a verifiable boundary so that the resulting modification is **correct**—complete, delivering the intended behavior, and preserving the system's invariants. Those invariants include **non-functional invariants** such as latency budgets, wire compatibility, security boundaries, and data integrity.
+Sufficiency and correctness belong together: **sufficient context** means enough facts to bring uncertainty down to a verifiable boundary—a type check, a contract test, or a small, legible policy surface—so that the resulting modification is **correct**: complete, delivering the intended behavior, and preserving the system's invariants. Those invariants include **non-functional invariants** such as latency budgets, wire compatibility, security boundaries, and data integrity.
 
 Minimizing context cost never means cutting corners or skipping constraints. A shorter prompt, fewer opened files, or a smaller diff that misses a downstream dependency or breaks a backward-compatibility contract has not lowered context cost—it has failed sufficiency. CMP asks for the *same* sufficient set to be cheaper to acquire, while keeping unrelated context out of the way.
 
@@ -45,23 +45,23 @@ One explicit scope note matters here: CMP as stated above prices the **modificat
 
 To see what "cheaper to acquire" means in practice, recall the four-step engine from [Software Is Made of Modifications](/research/cmp/foundations/software-is-made-of-modifications/): *find* where decisions live, *understand* what constraints must be preserved, *decide* what to edit and what must move with it, and *confirm* the change is right.
 
-Typing the final diff is rarely the bottleneck—and as coding agents take over mechanical implementation, typing approaches zero. What dominates the cost of a real change is **Context Cost**: the operational burden of acquiring sufficient context across four concrete dimensions:
+Typing the final diff is rarely the bottleneck, and coding agents push raw code-writing cost lower still. What dominates the cost of a real change is **Context Cost**—the operational burden across the four steps above:
 
-- **Finding** — how widely relevant facts are scattered and how reliably you can navigate to them.
-- **Understanding** — how deeply you must traverse implementations and reason through subtle interactions before editing safely.
-- **Verifying** — how expensive it is to confirm that intended behavior holds and existing invariants survived.
-- **Stopping-point confidence** — how reliably you can tell that nothing critical was missed.
+- **Finding** (*Find*) — how widely relevant facts are scattered and how reliably you can navigate to them.
+- **Understanding** (*Understand*) — how deeply you must traverse implementations and reason through subtle interactions before editing safely.
+- **Stopping-point confidence** (*Decide what else must move*) — how reliably you can tell that every co-changing surface has been found and nothing critical was missed.
+- **Verifying** (*Confirm*) — how expensive it is to confirm that intended behavior holds and existing invariants survived.
 
-The anxiety engineers feel in poorly designed codebases comes primarily from that last dimension. You rarely know when your context is complete; you simply stop searching when you run out of time or patience, and hope the test suite catches whatever you missed.
+The anxiety engineers feel in poorly designed codebases comes primarily from **stopping-point confidence**. You rarely know when your context is complete; you simply stop searching when you run out of time or patience, and hope the test suite catches whatever you missed.
 
 ## Encoded vs. Unencoded, and Who Already Holds the Prior
 
-A subtle confusion trips up many discussions of context cost. Framework-heavy stacks like Django or Rails rely on extensive conventions that are nowhere written inside your application repository—yet both experienced developers and frontier coding agents tend to modify Django codebases reliably.
+Framework-heavy stacks like Django or Rails appear to challenge CMP: they rely on extensive conventions that are nowhere written inside your application repository, yet both experienced developers and frontier coding agents tend to modify Django codebases reliably.
 
-The paradox disappears once we separate two orthogonal questions:
+The apparent paradox disappears once we separate two orthogonal questions:
 
-1. **Where does the knowledge live?** (*Encoded* in repository artifacts—code, types, tests, schemas, docs—versus *Unencoded* in heads, Slack threads, or oral history.)
-2. **Does the reader already hold it?** (*In-Prior*—already present in a veteran's memory or a model's weights—versus *Cold-Start*, requiring fresh acquisition from the repository.)
+1. **Where does the knowledge live?** (A property of the repository: *Encoded* in artifacts—code, types, tests, schemas, docs—versus *Unencoded* in heads, Slack threads, or oral history.)
+2. **Does this reader already hold it?** (A property of the fact relative to a specific reader: *In-Prior*—already present in ecosystem familiarity, domain knowledge, veteran memory, or model weights—versus *Cold-Start*, requiring fresh acquisition from the repository.)
 
 **Context cost is the cost of acquiring context the reader does not already have.** A fact that is unencoded in your repo can still be cheap if it sits inside the reader's prior—which is why mainstream frameworks feel effortless despite their hidden conventions. Conversely, a fact that *is* encoded somewhere in your repo can still be expensive if a cold-start reader cannot find or trust it.
 
@@ -70,7 +70,7 @@ Separating these two axes yields four direct consequences for real codebases:
 - **Long-lived, mainstream frameworks carry a prior discount.** Stable conventions live in both industry experience and model weights, so they do not have to be re-acquired on every task. (The catch is **stale priors**: upgrading ahead of team familiarity or model training cutoffs temporarily turns framework priors into a source of subtle bugs until marked explicitly.)
 - **Project-specific conventions are always a cold start.** Neither a newcomer nor a coding agent in a fresh session carries priors for your local conventions; they must be rediscovered from the repository every time.
 - **Silent deviations from framework conventions are the sharpest trap.** Both humans and agents reason from standard priors. Quietly overriding a framework default without an explicit local signal turns prior knowledge into a bug generator.
-- **When veteran priors and cold-start priors conflict, optimize for the cold-start reader.** A five-year veteran carries rich *local* prior; an agent carries zero local prior and broad ecosystem prior. Structure that is cheap for a newcomer or fresh agent remains cheap for a veteran, whereas structure that relies on veteran memory traps the team in tribal knowledge.
+- **When veteran priors and cold-start priors conflict, favor the cold-start reader.** A five-year veteran carries rich *local* prior; an agent carries zero local prior and broad ecosystem prior. Explicit boundaries can add modest verbosity for a veteran in a tiny module, yet once multiple engineers or coding agents share a codebase, optimizing for the cold-start reader almost always wins over relying on tribal memory.
 
 That reduces to one practical rule: **work with the reader's prior, mark every deviation explicitly, and encode local knowledge for a cold-start reader.**
 
@@ -80,10 +80,11 @@ To see the three constraints and context cost work together, take an everyday pu
 
 Applying CMP turns a taste argument ("DRY vs. keep it simple") into a concrete comparison:
 
-- **Case A: The two forms express one shared legal invariant** (tax calculation rules always change together across B2C and B2B). Here, the *realistic modification* spans both forms. Leaving them duplicated creates high **finding** and **stopping-confidence** cost: a future engineer or agent editing B2C validation can easily miss B2B and ship a silent compliance bug. Extracting one shared owner—anchored by a single type or contract—shrinks the sufficient context set and prevents omission. **Shared abstraction wins.**
+- **Case A: The two forms express one shared legal invariant** (tax calculation rules always change together across B2C and B2B). Here, the *realistic modification* spans both forms. Leaving them duplicated creates high **finding** and **stopping-point confidence** cost: a future engineer or agent editing B2C validation can easily miss B2B and ship a silent compliance bug. Extracting one shared owner—anchored by a single type or contract—shrinks the sufficient context set and prevents omission. **Shared abstraction wins.**
 - **Case B: The two forms serve independently evolving business policies** (B2C adds promotional edge cases while B2B adds purchase-order and VAT-exemption rules). Here, extracting a shared `CheckoutValidator` forces every future B2C edit to load, understand, and re-verify B2B branching flags—raising **understanding** and **verifying** cost on every realistic change. Keeping two independent validators lowers acquisition cost for both streams. **Duplication wins.**
+- **Case C: The hybrid reality (most production systems).** Statutory tax calculation is shared legal law, while B2C promotions and B2B purchase-order rules evolve independently. Here CMP tells you *exactly where to draw the seam*: extract the shared tax invariant into a pure, framework-free unit, and keep the outer B2C and B2B validation flows separate.
 
-The code looked identical in both cases; what flipped the verdict was the realistic modification stream and the resulting context cost.
+The code looked identical at the start; what decided the structure was the realistic modification stream and the resulting context cost.
 
 ---
 

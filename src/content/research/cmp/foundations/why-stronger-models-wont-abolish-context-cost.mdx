@@ -1,6 +1,6 @@
 ---
 title: "Why Stronger Models Won't Abolish Context Cost"
-description: "Why million-token context windows and smarter future AI change how context is managed, without removing the underlying need for low-context software design."
+description: "Why million-token context windows, test-time compute, and smarter future AI change how context is managed—without removing the underlying need for low-context software design."
 book: cmp
 part: foundations
 order: 3
@@ -13,43 +13,40 @@ tags: ["CMP", "AI-coding", "context-cost", "software-design"]
 lang: en
 ---
 
-Before dissecting how context cost behaves inside a codebase, one objection deserves a direct answer—the *Bitter Lesson* objection to software design.
+Before dissecting how context cost behaves inside a codebase, one objection deserves a direct answer: the [*Bitter Lesson*](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) objection—Rich Sutton's observation that general compute-scaling methods eventually outperform hand-crafted structure.
 
-Models are scaling rapidly. Context windows already stretch into the millions of tokens. Whole-repository indexing, code graphs, and multi-step reasoning get sharper every few months. So a skeptical engineer has every right to ask: *why invest in structuring codebases for low context cost if the next generation of models can simply ingest the entire repository, reason across everything at once, and make modularity obsolete?*
+Applied to software engineering, the argument is compelling. Models are scaling rapidly. Context windows already stretch into the millions of tokens. Agents now combine retrieval, AST code graphs, and large budgets of test-time compute inside sandboxed execution loops. So a skeptical engineer has every right to ask: *why invest in structuring codebases for low context cost if future models can ingest the entire repository, iterate against tests, and make manual modularity obsolete?*
 
-It is a tempting bet, and it rests on two separate assumptions: first, that larger context windows solve context acquisition; second, that smarter future AI will no longer need structured codebases at all. Both fail under scrutiny.
+It is a tempting bet, and it rests on two assumptions: first, that larger context windows and brute-force compute eliminate the acquisition problem; second, that future AI-native software structures would make CMP irrelevant. Both break down on closer inspection.
 
 ## The Long Context Fallacy: Capacity Is Not Sufficiency
 
-The core mistake is confusing **context capacity** (how many tokens fit into a window) with **context sufficiency** (having the right facts, knowing they are trustworthy, and verifying that a change is complete).
+In [Reliable Coding Agents Need Better Codebases](/research/cmp/start/reliable-coding-agents-need-better-codebases/), we already saw one hard limit: neither a massive window nor semantic retrieval can recover local project constraints that were never encoded into the repository.
 
-Stuffing an entire repository into a prompt solves availability. It does not solve four deeper constraints:
+Even when every relevant fact *does* live somewhere inside the repository, confusing **context capacity** (fitting the repo into a prompt) with **context sufficiency** runs into three deeper walls:
 
-1. **Unbounded context degrades signal-to-noise and combinatorial reasoning.** Dumping 99% unrelated code, legacy workarounds, and deprecated paths alongside the 1% that actually governs a change forces the reasoner—human or model—to separate live rules from historical noise. Even if attention mechanisms become dramatically stronger, reasoning over unbounded, tangled dependencies scales combinatorially rather than linearly: the more unconstrained interactions a change can trigger, the harder it is to establish what must stay invariant.
-2. **Capacity cannot recover unencoded intent.** A 10M-token window only sees what was written into the repository. If a customer constraint, a domain boundary, or the reason two similar modules must remain separate lives only in team memory, expanding the window adds zero information about it.
-3. **Capacity cannot resolve contradiction or authority.** Real codebases accumulate duplicate rules that have drifted apart—a discount check in checkout, a slightly different one in billing, and an older copy in an analytics job. Reading all three into the same window tells a smarter model that they disagree; it does not tell the model which one is authoritative or whether the divergence was intentional.
-4. **Human ownership and verification do not scale with model windows.** Even if an agent reads a million lines in seconds and emits a fluent patch, **human-in-the-loop** constraints remain fixed. Humans still have to decide what business policy the system should enforce, stay able to read what rules are live, and trust what merges. A larger model window speeds up code generation without adding a single minute to human review bandwidth—making clear, small, legible policy surfaces *more* valuable, not less.
+1. **Tangled dependencies break compositional reasoning and verification.** Fitting 99% unrelated code alongside the 1% that matters creates a signal-to-noise tax—one that better attention and retrieval genuinely help reduce. The deeper problem is not window noise; it is **unisolated coupling**. When a change can trigger side effects across unbounded, tangled modules, verifying that existing invariants survive stops being local and compositional. Every edit forces reasoning across a wide interaction surface, no matter how large the prompt window is.
+2. **Capacity cannot resolve contradiction or authority.** Real codebases accumulate duplicate rules that have quietly drifted apart—a discount check in checkout, a slightly different one in billing, and an older copy in an analytics job. Reading all three into the same window tells a smarter model that they disagree; it does not tell the model which one is authoritative, or whether the divergence was intentional.
+3. **Test-time compute and execution loops still hit the human ownership boundary.** The strongest *Bitter Lesson* path is not passive long context—it is letting an agent run hundreds of edit-test-retry iterations in a sandbox. That loop is extraordinarily effective wherever correctness is already captured by an executable check. It breaks down at the exact line where humans must stay in the loop: deciding what business policy the system should enforce, spotting whether an existing check is missing or stale, and reading what rules are actually live before merging. Larger model windows and cheaper test-time compute accelerate patch production without expanding human review bandwidth—making small, legible policy surfaces *more* valuable, not less.
 
-Longer context windows are genuinely useful: they reduce mechanical chunking and make cross-file navigation smoother. What they cannot do is manufacture clarity, authority, or verifiability out of a disorganized codebase.
+Longer context windows and richer compute loops are genuinely useful: they cut navigation friction and let agents carry more implementation work. What they cannot do is manufacture authority, local verifiability, or human legibility out of an unstructured codebase.
 
 ## What If Future AI Reinvents Software Structure?
 
-There is a stronger version of the objection. Suppose future AI does not merely read messy human codebases better—suppose it takes over maintaining structure itself. It might abandon today's files, folders, and object-oriented patterns in favor of living semantic graphs, continuously generated indexes, automated contract derivation, or machine-native representations humans never invented.
+There is a sharper long-horizon question. Suppose future AI does not merely navigate today's human-written repositories—suppose it takes over maintaining software structure itself, replacing familiar files, folders, and object-oriented patterns with living semantic graphs, continuously generated indexes, or machine-native representations humans never designed.
 
-Notice what that scenario actually implies: **it does not refute CMP—it confirms it.**
+Does that mean investing in classic design craft today is wasted? No—and the distinction is one of **time horizon and mechanism**.
 
-CMP is not a defense of today's programming idioms, directory trees, or architectural fashions. It names the deeper constraint underneath all of them: any bounded intelligence—human or artificial—modifying a complex evolving system under finite compute, latency, and verification budgets must localize change, bound what needs to be inspected per edit, and make correctness checkable.
+Today's proven craft—SOLID, Clean Architecture, strong static types, explicit tests—is the most effective machinery we currently have for lowering context cost in text-based repositories shared by humans and coding agents. Tomorrow's AI may well invent cleaner ways to isolate behavior, track modification closures, and derive executable contracts automatically.
 
-If future AI invents cleaner ways to isolate behavior, track modification closures, and verify invariants automatically, those mechanisms will succeed for the exact reason Parnas's information hiding and static type systems succeeded before them: **they make the sufficient context for realistic modifications cheaper and more reliable to acquire.** Intelligence does not abolish context management; it upgrades the machinery used to perform it.
-
-And as long as humans remain accountable for *what* the software is supposed to do—the domain rules, product intent, risk boundaries, and external obligations—at least the policy surface of that machinery must remain intelligible to human owners as well.
+Yet even under radically different representations, the underlying engineering constraint stays intact: any system that must evolve reliably at scale needs bounded blast radius, local verifiability, and—as long as humans remain accountable for product intent, business policy, and risk—a policy surface that human owners can read and govern. Future AI does not abolish context management; it upgrades the machinery used to perform it.
 
 ## Closing Foundations: From Principle to Geometry
 
 Across Part I, we have built the foundation from first principles:
 
-- Useful software evolves through a continuous stream of modifications, and every constraint—functional or non-functional—rides on that stream ([Software Is Made of Modifications](/research/cmp/foundations/software-is-made-of-modifications/)).
-- Safe modification is governed by **Context Cost**—priced across finding, understanding, verifying, and stopping-point confidence, and shaped by what is encoded versus what sits in the reader's prior ([The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/)).
-- Neither million-token windows nor smarter future AI remove that constraint; they shift which parts of context management become cheap and which become the bottleneck.
+- Useful software evolves through a continuous stream of modifications, and both product features and non-functional guarantees ride on that stream ([Software Is Made of Modifications](/research/cmp/foundations/software-is-made-of-modifications/)).
+- Safe modification is governed by **Context Cost**—priced across finding, understanding, stopping-point confidence, and verifying, and shaped by what is encoded versus what sits in the reader's prior ([The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/)).
+- Neither million-token windows nor test-time compute abolish that constraint; they shift which parts of context management become cheap and which become the real bottleneck.
 
-With the principle grounded, the next question is structural: **how does context cost actually grow inside a real codebase, and what moves reshape it?** Part II dissects that geometry—starting with [Depth: When Simple Calls Become Long Investigations](/research/cmp/shape/depth/).
+With the foundation in place, the next question is structural: **how does context cost actually grow inside a real codebase, and what moves reshape it?** Part II dissects that geometry—starting with [Depth: When Simple Calls Become Long Investigations](/research/cmp/shape/depth/).

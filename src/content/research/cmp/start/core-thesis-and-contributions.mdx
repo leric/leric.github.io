@@ -35,7 +35,7 @@ One naming collision needs a note. In CMP, depth is a cost, so less is better. O
 
 | Dimension | *A Philosophy of Software Design* | CMP |
 |---|---|---|
-| **Core problem** | **Complexity** — structural difficulty manifested as change amplification, cognitive load, and unknown unknowns. | **Context acquisition cost** — the operational cost of finding, understanding, and verifying sufficient context for a correct modification. |
+| **Core problem** | **Complexity** — structural difficulty manifested as change amplification, cognitive load, and unknown unknowns. | **Context acquisition cost** — the operational cost of finding, understanding, verifying, and trusting the completeness of context for a correct modification. |
 | **Core mechanism** | **Deep modules & information hiding** — pull complexity downward behind simple, general-purpose interfaces. | **Context transformation & routing** — *Reduce, Relocate, Index, Check* across boundaries, locality, types, tests, and architecture, priced against the realistic modifications a system must support ([Boundary Principles](/research/cmp/principles/boundary-principles/)). |
 | **Who pays the cost** | **Human developers** — weighted largely by how often engineers work in each part of the system. | **Humans and coding agents** — explicit about prior knowledge (mainstream frameworks are cheap; private conventions are a cold start) and repriced as agents absorb mechanical implementation ([The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/), [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/)). |
 | **How you spot trouble** | **Strategic programming & red flags** — design judgment exercised while writing and reading code. | **Finished-task evidence** — observable modification closures and agent execution traces that separate *Corrosion* (bypassed boundaries) from *Drift* (stale design bets) ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)). |
@@ -51,7 +51,7 @@ Treating design as a way to reduce comprehension effort is not a new intuition; 
 ## How the series unfolds
 
 - **Next in Start:** [Reliable Coding Agents Need Better Codebases](/research/cmp/start/reliable-coding-agents-need-better-codebases/) opens with the concrete failure mode—why agents expose context debt that human teams used to absorb.
-- **Foundations:** Derives CMP from first principles: software as continuous modification, context cost, and why cost depends on who makes the change.
+- **Foundations:** Derives CMP from first principles: software as continuous modification, context cost and reader priors, and why stronger models will not abolish context cost.
 - **Shape:** Breaks context cost into **Depth**, **Breadth**, and the four **Context Transformations**.
 - **Principles:** Re-evaluates boundaries, locality, architecture, testability, and programming languages as concrete context-routing mechanisms.
 - **Practice:** Applies CMP to AI-era engineering trade-offs—YAGNI, repriced Clean Architecture, and post-task design reflection.

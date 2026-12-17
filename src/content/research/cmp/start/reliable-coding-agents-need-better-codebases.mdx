@@ -33,7 +33,7 @@ The agent searches the repository, reads the checkout handler, adds `apple_pay` 
 - **An unindexed closure causes a silent omission (<abbr title="Which co-changing artifacts a change must touch together, and how reliably you can know none are missing">[Breadth](/research/cmp/shape/breadth/)</abbr>).** Nothing in the compiler or test suite links the payment enum across services to settlement report grouping, the refund policy map, or the analytics schema. Because no path leads from the entry point to those files, the agent never opens them—and the <abbr title="The full set of co-changing artifacts that must be considered together for a modification to be correct">modification closure</abbr> ships incomplete.
 - **An unwritten invariant breaks silently (Implicit context).** The agent cleans up a nearby billing export helper while touching the module, unaware of the undocumented customer format that lived only in team memory.
 
-The durable asymmetry between the veteran engineer and the agent is access to context that lives in heads and conversations rather than in files. What is not reachable in explicit artifacts is, for practical purposes, absent.
+The durable asymmetry between the veteran engineer and the agent is access to context that lives in heads and conversations rather than in files. Local project knowledge that is not reachable in explicit artifacts is, for practical purposes, absent.
 
 ## Why better models and better harnesses hit a ceiling
 
