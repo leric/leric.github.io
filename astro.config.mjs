@@ -19,6 +19,10 @@ export default defineConfig({
   redirects: {
     "/research/cmp": "/cmp/",
     "/skills": { status: 301, destination: "/cstack/" },
+    "/research/cmp/foundations/the-cost-of-modification": {
+      status: 301,
+      destination: "/research/cmp/foundations/the-context-minimization-principle/",
+    },
   },
   markdown: {
     processor: unified({ remarkPlugins, rehypePlugins }),
