@@ -35,6 +35,8 @@ The call site is identical. The cost of understanding it is not. This pattern of
 >
 > It includes the artifact's own code and the surrounding structure a reader must traverse before what it promises and what it requires are sufficiently understood.
 
+This is not the depth of Ousterhout's *deep module*. In *A Philosophy of Software Design*, a deep module is a virtue: a simple interface over substantial functionality. Here, depth is a cost. The two fit together: a deep module is a boundary that keeps depth low for its callers, because its contract lets them stop before the implementation.
+
 Depth is not a symptom of design failure. It is an inherent cost of code comprehension. An artifact has depth because its behavior must be expressed in code: in its own body, and in the callees, callers, interfaces, configuration, schemas, and protocol definitions that surround it.
 
 Some depth reflects how hard the problem actually is. A complex business rule may legitimately require more code and more context than a simple rule. CMP does not treat that cost as waste. It asks whether the required context is proportional to the behavior being expressed, and whether the surrounding structure prevents that cost from spreading farther than necessary.
@@ -183,4 +185,4 @@ For an AI coding agent, it appears in observable traces: larger retrieval sets, 
 
 Within CMP, depth names the local structural cost of understanding behavior around a focal artifact. It explains why a short call site can hide a large comprehension burden, why abstraction can either reduce or increase context cost, and why information hiding only works when a boundary carries a semantic contract.
 
-Good design does not eliminate depth. Some depth is the price of expressing real behavior, and complex domains will legitimately carry more of it. What design can do is place boundaries that partition that depth into regions a reader can comprehend locally. How to design boundaries that do this — responsibility contracts, dependency inversion, interface segregation, substitutability, module depth, client-shaped abstractions — belongs to the later discussion of boundary principles.
+Good design does not eliminate depth. Some depth is the price of expressing real behavior, and complex domains will legitimately carry more of it. What design can do is place boundaries that partition that depth into regions a reader can comprehend locally. How to design boundaries that do this — responsibility contracts, dependency inversion, interface segregation, substitutability, deep modules, client-shaped abstractions — belongs to the later discussion of boundary principles.

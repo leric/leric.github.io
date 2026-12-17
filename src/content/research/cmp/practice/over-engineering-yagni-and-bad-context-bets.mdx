@@ -35,16 +35,16 @@ A design move usually adds cost in three ways:
 - **Carrying depth** — Some design choices become a toll booth that many future changes must pass through, even when those changes do not benefit from the design. If every database query goes through a multi-tenant routing layer, then even a simple internal report now has to understand that layer. The setup cost is not paid once; it is paid every time someone touches nearby code.
 - **Conceptual surface** — Some designs add vocabulary to the codebase: new concepts, rules, conventions, registries, generated files, or "the way we do X here." Even engineers working on unrelated features may need to know that vocabulary during naming, refactoring, review, debugging, or onboarding. For example, once a codebase adopts its own error-handling convention — say, a custom Result type that every function is expected to return and every caller must unwrap — engineers have to carry that vocabulary even when working on features that have nothing to do with why it was introduced.
 
-Those costs are fine if the design removes bigger costs elsewhere. The usual ways a design earns its keep are:
+Those costs are fine if the design removes bigger costs elsewhere. The usual ways a design earns its keep are the four transformations from [Context Transformation](/research/cmp/shape/context-transformation/):
 
-- **Depth skipped** — A reliable interface lets you read the contract and avoid reading the internals.
-- **Closure collapsed** — A repeated change pattern gets pulled into one place, so future changes no longer require hunting through scattered sites.
-- **Closure indexed** — The related sites may still be distributed, but they become easy to find through a registry, exhaustive match, generated artifact, naming convention, or just comments.
-- **Implicit context checked** — Tests, types, and language mechanisms catch assumptions that would otherwise live only in people's heads.
+- **Depth skipped (Relocate)** — A reliable interface lets you read the contract and avoid reading the internals.
+- **Closure collapsed (Reduce)** — A repeated change pattern gets pulled into one place, so future changes no longer require hunting through scattered sites.
+- **Closure indexed (Index)** — The related sites may still be distributed, but they become easy to find through a registry, exhaustive match, generated artifact, naming convention, or just comments.
+- **Implicit context checked (Check)** — Tests, types, and language mechanisms catch assumptions that would otherwise live only in people's heads.
 
 So the static rule is simple:
 
-> **A design move is justified when the context it saves, collapses, indexes, or checks is larger than the boundary cost, carrying depth, and conceptual surface it adds.**
+> **A design move is justified when the context it reduces, relocates, indexes, or checks is larger than the boundary cost, carrying depth, and conceptual surface it adds.**
 
 ### 2. The Temporal Criterion: When the Future Is a Bet
 
@@ -97,7 +97,7 @@ Many design debates get stuck in taste labels:
 CMP turns that argument into two separate questions:
 
 1. **Prediction question:** What future change does this design assume? Are we betting on more tenants, more payment providers, more file formats, stricter compliance, higher traffic, or some other modification stream?
-2. **Design question:** If that future actually happens, is this design a good way to handle it? Does it save, collapse, index, or check more context than it adds through boundary cost, carrying depth, and conceptual surface?
+2. **Design question:** If that future actually happens, is this design a good way to handle it? Does it reduce, relocate, index, or check more context than it adds through boundary cost, carrying depth, and conceptual surface?
 
 This split matters because teams often argue about design while silently assuming different futures. One engineer may be evaluating the multi-tenancy layer under the assumption that SaaS is likely. Another may be evaluating the same layer under the assumption that the product will stay internal. They are not really disagreeing about the code yet; they are disagreeing about the prediction behind the code.
 

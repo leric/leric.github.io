@@ -21,7 +21,7 @@ Four constraints do the real work.
 
 ## Realistically Support
 
-CMP does not rank designs in the abstract. It evaluates them against the plausible stream of future modifications a system must support. Because that stream is uncertain, "realistically support" does not mean preparing for every imaginable future. It means reasoning from the product, domain, architecture, and organization about which changes are credible enough to shape the design.
+CMP does not rank designs in the abstract. It evaluates them against the plausible stream of future modifications a system must support. Because that stream is uncertain, "realistically support" does not mean preparing for every imaginable future. It means reasoning from the product, domain, architecture, and organization about which changes are credible enough to shape the design. That reasoning is a prediction, and it belongs to the people who know the product. CMP does not replace it; it gives the prediction feedback. Each finished modification shows what context it actually had to acquire, and a recurring kind of change that keeps costing more than the design promised is evidence that the prediction needs revisiting ([Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/)).
 
 A plugin architecture is justified in a product that routinely adds third-party integrations; it is indefensible in a small internal CRUD tool. The same design move can be brilliant in one context and over-engineered in another, depending entirely on whether the modifications it anticipates are actually going to arrive.
 
@@ -47,4 +47,4 @@ Taken together, these constraints turn CMP from a slogan into a comparative fram
 
 With CMP in place, the familiar debates of software design—DRY versus simplicity, abstraction versus directness, eager structuring versus YAGNI—stop being clashes of taste and become comparable trade-offs on a common basis: the cost of acquiring sufficient context for safe modification.
 
-The remaining question is how context cost actually grows. In the next chapters, we will see that it expands through two recurring patterns: **Depth** and **Breadth**. Most classical design principles can be reframed as moves that reduce, relocate, or index one or both of them.
+The remaining question is how context cost actually grows. In the next chapters, we will see that it expands through two recurring patterns: **Depth** and **Breadth**. Most classical design principles can be reframed as moves that reduce, relocate, index, or check one or both of them.

@@ -34,7 +34,7 @@ So the chapter does one thing: it reads CA through CMP, dissolving the concentri
   </figcaption>
 </figure>
 
-Clean Architecture exists to separate **policy** — what the system should do, from **mechanism** — how it gets done. This single what/how line is the protagonist of the whole chapter. Layers, the dependency rule, ports, adapters, testability — each exists to manufacture that line, place things on the correct side of it, or keep it trustworthy. Hold onto that.
+Clean Architecture exists to separate **policy** — what the system should do, from **mechanism** — how it gets done. In the terms of the previous chapter, policy is *what*-level because deciding it is a human call: no check can say whether a refund rule is the right rule, though once decided, policy is often the easiest code to test. Mechanism is mostly *how*: an external reference, such as the provider's API or the database's semantics, defines what correct means, even when checking against it is expensive. This single what/how line is the protagonist of the whole chapter. Layers, the dependency rule, ports, adapters, testability — each exists to manufacture that line, place things on the correct side of it, or keep it trustworthy. Hold onto that.
 
 ### The use case: cutting one process into independent sub-problems
 

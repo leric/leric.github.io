@@ -91,7 +91,7 @@ Adding a feature modifies the current system. Fixing a bug modifies behavior. Re
 
 If every change is a modification, and every modification has a context cost, then naturally we want that cost to be smaller. Where decisions live, which boundaries can be trusted, what is written down and what is left implicit — all of these shape how expensive the next modification will be. Software design is the name for the choices behind them.
 
-We usually describe good design with words like *beautiful*, *elegant*, or *clean*. These words point at something real — well-designed systems do feel different to work with — but they are aesthetic reactions, not explanations. The underlying factor they gesture at, without ever naming, is how cheaply the next modification can acquire the context it needs.
+We usually describe good design with words like *beautiful*, *elegant*, or *clean*. These words point at something real — well-designed systems do feel different to work with — but they describe the experience, not its cause. The cause they gesture at, without ever naming, is how cheaply the next modification can acquire the context it needs.
 
 A design is good when it makes realistic future modifications easier, safer, and more reliable. A design is bad when it forces the modifier to search too widely, follow too many unreliable paths, or depend too heavily on implicit knowledge before making a correct change.
 
@@ -103,13 +103,13 @@ This is the idea behind the Context Minimization Principle, or CMP.
 
 > **For the modifications a system must realistically support, a design is better when the sufficient context required for correct modification is cheaper to acquire.**
 
-CMP is not a new aesthetic. It is a way to name the trade-off software engineers have always been making. A boundary is useful when it lets us stop reading. A test is useful when it preserves a behavioral fact we should not have to remember. An architecture is useful when it tells us where a decision should live. A convention is useful when it turns search into navigation.
+CMP names the trade-off software engineers have always been making. A boundary is useful when it lets us stop reading. A test is useful when it preserves a behavioral fact we should not have to remember. An architecture is useful when it tells us where a decision should live. A convention is useful when it turns search into navigation.
 
 These practices look different on the surface, but underneath they do the same kind of work: they make the context required for future modification cheaper to acquire.
 
 This also explains why they fail. A boundary that cannot be trusted adds indirection without reducing understanding. An architecture that no longer predicts where decisions live becomes ceremony. An abstraction built for a future that never arrives becomes over-engineering. A convention that exists only in someone's head becomes tribal knowledge.
 
-CMP does not remove judgment. It sharpens the question. Instead of asking whether code is clean, simple, or elegant in the abstract, we can ask whether this design makes the context required for realistic modifications cheaper to acquire.
+CMP does not remove judgment. It sharpens the question: does this design make the context required for realistic modifications cheaper to acquire?
 
 That question is small enough to use in practice and large enough to connect many old debates. It is also enough for a first principle. The point of CMP is not that every design decision can already be reduced to a single number. The point is that software design has always lacked a common basis for comparing its trade-offs. Context cost provides that basis.
 
@@ -141,7 +141,7 @@ Programmers have always known that some systems are easier to change than others
 
 We also know the opposite feeling: every change opens another file, every rule has another exception, every abstraction leaks, every test is either brittle or irrelevant, and no one is sure where the real decision lives.
 
-That difference is not a matter of taste. It is the central economic fact of software work: software must change, and every correct change requires sufficient context.
+That difference is the central economic fact of software work: software must change, and every correct change requires sufficient context.
 
 > **Good software design is the discipline of making future modification context cheaper to acquire.**
 

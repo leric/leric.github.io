@@ -15,7 +15,7 @@ lang: en
 
 ## Design Principles as Context Operators
 
-The previous essays established the basic vocabulary of CMP: software development is primarily an activity of modification; the cost of a modification is not the amount of code changed, but the context required to make the change correctly; and that context can take different shapes — Depth, Breadth, implicit assumptions, omission risk.
+The previous essays established the basic vocabulary of CMP: software development is primarily an activity of modification; the cost of a modification is not the amount of code changed, but the context required to make the change correctly; and that context cost grows along two axes, Depth and Breadth, which design moves can reduce, relocate, index, or check.
 
 From this essay onward, CMP becomes a lens for rereading familiar design principles.
 
@@ -136,7 +136,7 @@ Suppose a payment system is designed around provider replacement. But the real c
 
 The third failure mode is context leakage.
 
-A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes carrying depth.
+A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes **carrying depth**: a cost that every change passing through it must pay, whether or not the change benefits from it.
 
 The fourth failure mode is misleading naming.
 

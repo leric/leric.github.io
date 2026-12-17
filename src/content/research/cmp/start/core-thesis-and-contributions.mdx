@@ -35,8 +35,21 @@ These claims form an argument: modification sets the problem; correctness requir
 
 Traditional design knowledge supplies valuable mechanisms and examples. CMP's proposed contribution is to put their trade-offs on a common basis. A design does not earn approval merely by following SOLID, DRY, or Clean Architecture: explain what required context it makes cheaper, what cost it adds, and for which changes.
 
-Treating design as a way to reduce comprehension effort is not a new intuition; earlier traditions already talked about cognitive load and information hiding. What changes when that intuition is reframed as **context acquisition**—an external, observable process of finding artifacts, following routes, stopping at boundaries, and verifying completeness—is what becomes operational. Two concrete shifts follow directly from that framing: a [modification closure](/research/cmp/shape/breadth/) does not have to be predicted in advance, because it is directly observable at the end of a real task ([Locality Principles](/research/cmp/principles/locality-principles/)); and an agent's execution trace is not a disposable log, but routing telemetry revealing where the codebase's design failed to guide the change ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)).
+## What CMP adds to earlier design thinking
 
+The closest predecessor is John Ousterhout's *A Philosophy of Software Design*. It defines complexity as anything in a system's structure that makes the system hard to understand and modify, and names three symptoms: change amplification, cognitive load, and unknown unknowns. CMP accepts that diagnosis, and its vocabulary maps onto it closely: change amplification corresponds to [breadth](/research/cmp/shape/breadth/), cognitive load to [depth](/research/cmp/shape/depth/), and unknown unknowns to the discoverability failure that lets an incomplete closure look complete. Information hiding, which Ousterhout takes from Parnas, is one of the design moves CMP evaluates.
+
+One naming collision needs a note. In CMP, depth is a cost, so less is better. Ousterhout's *deep module*, a simple interface over substantial functionality, is in CMP terms a boundary that keeps depth low for its callers: its contract lets them stop before the implementation.
+
+| | *A Philosophy of Software Design* | CMP |
+|---|---|---|
+| Unit of analysis | Complexity of the structure | Cost of acquiring sufficient context for a correct modification |
+| Relative to | Time spent in each part of the system | The kinds of change the system must support, and what the modifier already knows |
+| Evidence | Red flags noticed while designing and reading code | Also the finished modification: the closure it touched and the route it took |
+
+- **The kind of change matters, not only its frequency.** Ousterhout weights complexity by how much time developers spend in each part. CMP adds that one structure can be cheap for one kind of change and expensive for another. A deep module pays off when realistic changes stay behind its interface, and becomes a detour when they keep needing what it hides ([Boundary Principles](/research/cmp/principles/boundary-principles/)).
+- **The modifier matters.** Context the modifier already holds costs almost nothing to acquire. That is why a stable mainstream framework can be cheap to modify despite its implicit behavior, while a project-specific convention is a cold start every time ([The Cost of Modification](/research/cmp/foundations/the-cost-of-modification/)).
+- **The prediction can be checked.** Which modifications a system must realistically support is a prediction, and it stays a human judgment. Reframing comprehension as **context acquisition**—an external process of finding artifacts, following routes, stopping at boundaries, and verifying completeness—makes that prediction testable. At the end of a real task, the [modification closure](/research/cmp/shape/breadth/) is directly observable, because the modifier had to acquire it to finish ([Locality Principles](/research/cmp/principles/locality-principles/)). An agent's execution trace shows where the codebase failed to guide the change, and a route that keeps costing more to follow than the change deserves is evidence that the prediction behind it has gone stale ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/)).
 ## Where this changes a design decision
 
 ### Similar code, different knowledge
