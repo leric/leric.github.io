@@ -23,6 +23,10 @@ export default defineConfig({
       status: 301,
       destination: "/research/cmp/foundations/the-context-minimization-principle/",
     },
+    "/zh/research/cmp/foundations/the-cost-of-modification": {
+      status: 301,
+      destination: "/zh/research/cmp/foundations/the-context-minimization-principle/",
+    },
   },
   markdown: {
     processor: unified({ remarkPlugins, rehypePlugins }),
