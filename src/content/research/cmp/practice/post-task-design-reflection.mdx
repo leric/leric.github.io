@@ -1,232 +1,156 @@
 ---
 title: "Post-Task Design Reflection"
-description: "Solving the reliability problem of AI programming through context routing. This chapter explains why agents can erode codebases, how post-task reflection turns each modification into locality repair, boundary guards, and ownership signals, and how the same trace exposes architectural drift."
+description: "How to prevent AI-accelerated codebase decay one task at a time: turning an agent's execution trace into routing telemetry, separating Corrosion from Drift with boundary history, and running reflection at team scale without process bloat."
 book: cmp
 part: practice
-order: 4
+order: 5
 status: published
 version: "0.2"
 pubDate: Jun 04 2026
-updatedDate: Dec 17 2026
+updatedDate: Dec 18 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/post-task-design-reflection/"
 tags: ["CMP", "software-design", "AI agents", "context-routing", "code review", "maintainability"]
 lang: en
 ---
 
-Solving the reliability problem of AI programming through context routing.
-
 ## 1. The Fear: "Will AI Turn My Codebase Into a Mess?"
 
-As agentic engineering moves from demos into real codebases, one fear keeps coming back:
+As coding agents move from demos into daily production work, one fear keeps returning: **will AI slowly turn my codebase into a mess?**
 
-**Will AI slowly turn my codebase into a mess?**
+Recent evidence gives a qualified yes. A [2026 large-scale study](https://arxiv.org/abs/2603.28592) tracked 302.6k verified AI-authored commits across 6,299 GitHub repositories covering Copilot, Claude, Cursor, Gemini, and Devin. Between 7.5% and 14.8% of each assistant's commits introduced at least one detectable issue, and 22.7% of tracked AI-introduced issues still survived at the latest repository revision (more than 100,000 of them). Each individual patch looked plausible and closed a ticket; the damage came from accumulation.
 
-This fear has become concrete. Teams have started to recognize the pattern in their own repositories. A feature ships faster. A bug gets patched quickly. A test turns green. The immediate task looks done. Then, a few weeks later, the codebase contains one more awkward helper, one more near-duplicate branch, one more special case, one more path that bypasses the boundary the architecture was trying to protect. Each individual change can look reasonable. The damage comes from accumulation.
+[DORA's 2025 report](https://dora.dev/research/2025/dora-report/) frames the underlying dynamic accurately: AI amplifies the surrounding engineering system. Industry writing diagnoses this under several labels — [context reliability](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [workflow trajectories](https://arxiv.org/abs/2604.02547), [codebase awareness](https://arxiv.org/abs/2607.09510), [review overload](https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews), and ["vibe architecting"](https://arxiv.org/abs/2604.04990). Across this series, CMP connects them through one root cause: **context routing.** When a codebase lacks clear locality, trustworthy boundaries, and explicit ownership, faster agents simply push more code through weak paths.
 
-Recent evidence gives a qualified yes.
+In [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/), we named the two opposite ways routing fails: **Corrosion** (bypassing a valid route, repaired by restoring the design) and **Drift** (following every rule while the design itself grows increasingly misaligned with real modifications, repaired by changing the design).
 
-A [2026 large-scale study](https://arxiv.org/abs/2603.28592) tracked 302.6k verified AI-authored commits across 6,299 GitHub repositories, covering Copilot, Claude, Cursor, Gemini, and Devin. It found that between 7.5% and 14.8% of each assistant's commits introduced at least one detectable issue. Most were code smells, but runtime bugs and security issues also appeared. More importantly, 22.7% of tracked AI-introduced issues still survived at the latest repository revision—more than 100,000 of them.
+The operational challenge is that **a `git diff` rarely tells you which one just happened.** A diff shows what changed, yet it hides why a shortcut looked tempting, how many dead ends the agent explored before finding the right helper, and how awkwardly a compliant patch had to work around an aging boundary.
 
-That is enough to answer the practical question. AI agents can absolutely make a codebase messier when their changes enter faster than the codebase can absorb, review, and repair them.
+## 2. Read the Trace Before It Evaporates
 
-The point is not that 2026 agents are bad. They are getting more useful, more autonomous, and more embedded in real workflows. That is exactly why the risk matters more. [DORA's 2025 framing](https://dora.dev/research/2025/dora-report/) is the right one: AI amplifies the surrounding engineering system. If a codebase already has weak locality, unclear boundaries, and missing ownership rules, stronger agents will not magically preserve the design. They will move more code through those weak paths.
+Every completed task produces two artifacts: a diff and a **context-routing trace**.
 
-This is the dark side of vibe coding. The beginning feels fluid. The ending can become vibe sloping: the system slides from momentum into slop. The speed is immediate. The debt compounds.
+To finish a task, a coding agent searches for entry points, opens files, follows names, tests, imports, comments, types, and errors, and chooses where to patch. Right after the task finishes, that routing trace is still live in context. The agent holds concrete evidence of which signals guided it cleanly, which paths misled it, which boundaries were porous or invisible, and where obeying the architecture felt unusually expensive.
 
-So the fear deserves a direct answer.
+Traditional human workflows preserve the diff and discard the route. Worse, in the pre-AI era, senior engineers sensed architectural drift firsthand because they felt friction directly while editing code. When agents execute the edits, a human sees a stream of diffs that pass their checks. **The friction is still there, yet it is felt by an agent that forgets it the moment the session closes.**
 
-Yes, AI can make a codebase messier over time.
+**Post-Task Design Reflection** captures that routing trace before it evaporates and reads it through two lenses in the same pass:
 
-## 2. The Current Explanations Are Still Fragmented
+- **Fidelity:** did this task stay on the existing routes? (Looking for missing routing signals, bypassed boundaries, and unowned capabilities.)
+- **Fit:** what did following the existing routes cost? (Looking for early signs of architectural drift.)
 
-There is no single accepted explanation for why agentic coding creates reliability problems. The current literature and industry writing point to several adjacent failure surfaces.
+Capturing friction turns an agent's struggle into **routing telemetry**, feeding concrete maintenance signals back into the codebase and the human owner.
 
-[Anthropic's 2025 work on context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) explains the problem as **context reliability**: agents need a small, high-signal working context, because long context can still become noisy, polluted, or hard to reason across. [Trajectory-level research](https://arxiv.org/abs/2604.02547) on software-engineering agents explains it as **workflow reliability**: successful agents balance exploration, fix generation, and testing, while failed runs fall into repetitive loops, poorly validated fixes, or weak use of tool feedback. [Failure-pattern studies](https://arxiv.org/abs/2607.09510) of coding agents explain it as **codebase awareness**: agents struggle with business rules, shared state, existing helpers, refactoring obligations, and error handling as applications grow.
+## 3. The Four Checks
 
-Industry reports add two more angles. Code review and quality-control discussions focus on **[review overload](https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews)**: agentic coding makes large diffs cheap, so teams need to decide what humans should review instead of inspecting every implementation detail. Architecture research on ["vibe architecting"](https://arxiv.org/abs/2604.04990) focuses on **governance**: agents now make framework, decomposition, integration, and boundary decisions that often arrive inside a working patch without an explicit design review.
+Post-task design reflection stays compact by turning the live trace into a four-item checklist: three **Fidelity** checks (connecting [Locality Principles](/research/cmp/principles/locality-principles/) and [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/)) and one **Fit** check.
 
-These explanations are useful because they expose different aspects of the same problem: context, trajectory, codebase awareness, review load, and architecture governance. They are not separate boxes. Trajectory failures and governance failures often appear precisely because the agent did not receive the codebase awareness needed to act within the system's design. CMP gives us a more compact way to connect them: **agentic reliability is a context routing problem**.
+### 3.1. Missing Path *(Fidelity: Locality)*
+Did the agent take avoidable detours to locate context that already existed (a canonical helper, sibling file, test suite, or config mapping)?
 
-The question is not only whether the model is strong enough. It is whether the codebase and its surrounding engineering system help the agent find the right information, modify the right place, respect the right constraints, and learn from the right feedback.
+- **Response — Locality Repair:** add the smallest durable routing signal so the next reader reaches the destination directly (a registry entry, clearer naming, a contract test, better placement, or a concise pointer at the entry point).
 
-## 3. Why This Is a Context Routing Problem
+### 3.2. Unauthorized Shortcut *(Fidelity: Boundary)*
+Did the patch work locally by crossing a boundary the architecture meant to protect (reaching into another module's internals, parking domain policy in a controller, or importing persistence types into the core)?
 
-An agent never modifies a codebase from a complete map. It starts with a request, gathers context, follows names and files, chooses a patch location, runs checks, interprets feedback, and stops when the task appears done. Each step depends on what the codebase makes visible and what it hides.
+- **Response — Boundary Guard:** route the change back through the intended contract and strengthen its visibility (clarify the port, add a dependency lint or contract test, or move the logic to the proper owner).
 
-When the right files, tests, docs, and conventions are easy to discover, the agent can work with a small, high-signal context. When they are scattered or implicit, the agent either misses critical information or compensates by loading too much. That is the context problem.
+### 3.3. Unowned Capability *(Fidelity: Placement)*
+Did the task require a cross-cutting rule, conversion, or integration point with no clear architectural home?
 
-When the agent can understand how the codebase works as a system — where behavior is defined, how state flows, which business rules constrain the change, what abstractions already exist, which files must evolve together, what boundaries protect the design, and what conventions the codebase expects — it can make changes that fit the surrounding system. That is the broad codebase-awareness problem.
+- **Response — Detect and Report:** do not let the agent quietly invent a new architectural owner inside a feature patch. Flag the gap and escalate the placement decision to a human.
 
-When boundaries, contracts, tests, types, static analysis, and review comments all point back to design intent, they deepen that awareness and guide the next action. When those signals are hidden, noisy, or disconnected, the agent may still write plausible code while missing the system relationship that makes the change correct: it can cross layers, loop on the wrong fix, suppress errors, stop too early, or optimize for "green" without preserving the architecture.
+### 3.4. Costly Compliance *(Fit: Drift)*
+Nothing was violated, yet obeying the design was itself the expensive part: a published contract had to change for one routine feature, a modification closure repeatedly spanned several architectural units, or a boundary had to be read through or worked around awkwardly just to stay compliant.
 
-When architecture separates **what** from **how** (the decisions no automatic check can settle from the work a check can verify; see [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/)), humans can review behavior, contracts, boundaries, and design intent while agents use TDD to grind through implementation details. When that separation is weak, every AI-generated diff asks reviewers to inspect both intent and mechanics. That is the review-overload problem.
+- **Response — Report With History, Do Not Conclude:** record what compliance cost in this task, attach any prior observations logged against the same boundary, and frame an open domain question for the human owner (for instance: *is Buy Now, Pay Later a payment-provider detail, or a distinct payment concept?*). Never let a single-task reflection redesign the architecture on its own.
 
-So "context routing" does not add another category to the list. It names the common structure underneath them: reliability depends on whether the codebase routes the agent toward the context needed to make the right change.
+## 4. What Reflection Looks Like in Practice
 
-## 4. Two Ways the Routes Fail: Corrosion and Drift
+To keep this concrete, here is what a 60-second reflection output looks like at the end of a feature adding <abbr title="Buy Now, Pay Later">BNPL</abbr> checkout support:
 
-An architecture is a set of routing promises. As [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/) puts it, every architectural style embeds a prediction about future modifications, and promises that changes of the predicted shape will find their context along certain routes. A feature change stays inside one slice. A mechanism change stays behind a port. A new provider enters through an extension point.
+```markdown
+### Post-Task Reflection — Add BNPL Checkout Support
+- [Missing Path] (how-level -> Locality Repair)
+  Trace: Opened 4 billing files before discovering `tax/exemptions.ts` also switches on `paymentMethod`.
+  Fix: Added `paymentMethod` exhaustive check in `tax/exemptions.ts` so the compiler flags new methods.
 
-Those promises can stop holding in two different ways.
+- [Costly Compliance] (what-level -> Report with history)
+  Boundary: `PaymentGateway` port (`src/billing/ports/payment-gateway.ts`)
+  Evidence: Compliant patch required adding 3 optional BNPL fields (`installments`, `captureWindow`,
+  `providerToken`) directly onto `ChargeRequest` and updating 2 unrelated adapters.
+  Open question: Are BNPL/subscription flows still provider variations, or distinct payment workflows?
+```
 
-**Corrosion**: the prediction still holds, but a modification did not follow the route. A rule lands in a controller. A patch reaches into another module's internals. A helper is rebuilt because the existing one was never found. The architecture still fits the work. One change failed to respect it, and the next change can copy that failure.
+Now look at what happens when that observation sits alongside two earlier notes in the boundary's history:
 
-**Drift**: modifications follow the routes, but the prediction no longer holds. The stream of changes has moved away from the shape the architecture was built for, because requirements changed or because the original prediction was wrong. Nobody breaks a rule. Every change lands where the design says it belongs. Yet for one recurring kind of change, the promised benefit does not arrive: the closure keeps spanning the same slices, the contract keeps changing along with the feature, the boundary keeps getting in the way.
+```markdown
+## Boundary: PaymentGateway (`src/billing/ports/payment-gateway.ts`)
+- 2026-09-14 | Costly Compliance | Subscriptions required recurring mandate fields on `ChargeRequest` -> disposition: watch
+- 2026-10-28 | Unauthorized Shortcut | Regional compliance check bypassed port to read raw Stripe metadata -> repaired (Boundary Guard)
+- 2026-12-18 | Costly Compliance | BNPL added 3 optional fields across 2 unrelated adapters -> ESCALATED (3rd friction event)
+```
 
-The mess described in Section 1 is mostly corrosion. Drift is quieter. It looks like a codebase where everything is in its proper place and changes still keep getting more expensive.
+One expensive PR can be noise. Three clustered entries on the same seam make architectural drift unmistakable — without any human having to remember what happened in September.
 
-The two call for opposite responses. Corrosion is repaired by restoring the design. Drift is repaired by changing it. Confusing them makes things worse in both directions: tolerate corrosion as if the design were obsolete, and a sound architecture dissolves; repair drift as if it were corrosion, and every fix pushes work back behind a boundary that no longer matches it.
+## 5. Telling Corrosion From Drift
 
-They also leave different evidence.
+Shortcuts and wide closures appear in both corrosion and drift. Pairing reflection with lightweight per-boundary memory separates them along three dimensions:
 
-> **Corrosion shows up as violations. Drift shows up as the cost of compliance.**
+- **Violation:** corrosion breaks a route; drift does not need to break anything.
+- **Distribution:** corrosion is scattered across random files out of local convenience; drift clusters repeatedly around the same boundary and the same class of change.
+- **Persistence:** a corrosion repair holds; a drift repair keeps recurring or leaves the code more awkward than the shortcut did.
 
-A diff alone rarely separates them cleanly. A diff may show that a boundary was touched or crossed, but it rarely shows why the shortcut happened—and it hides the search, read-through, and workaround effort paid to stay compliant. Both show up clearly in the route the implementer took.
+Persistence gives reflection its single automatic escalation rule:
 
-## 5. Read the Action the Agent Just Took
+> **A *how*-level repair that keeps recurring is no longer a *how*-level problem.**
 
-Every code modification produces a diff. It also produces a real context-routing trace.
-
-To complete the task, the agent had to route itself through the codebase. It searched for entry points, opened files, followed names, tests, imports, comments, errors, types, and conventions, then chose one place to patch instead of another. That route is not an abstraction. It is the actual path by which the agent discovered context, selected a modification point, interpreted feedback, and decided the task was done.
-
-Right after the task is finished, that routing trace is still fresh. The agent still has a high-resolution map of how the routing worked in practice: which signals helped it find the right files, which names or tests pointed in the right direction, which conventions made the next step obvious, which paths went nowhere, which boundary was hard to see, and where placement or ownership felt ambiguous.
-
-That makes post-task design reflection unusually valuable. It can ask three concrete questions while the evidence is still available:
-
-- Did the codebase provide clear routing information for this change?
-- Did context collection receive enough help from names, tests, docs, types, errors, and local structure?
-- Did the model and harness notice and use those routing signals, or did they wander, over-read, under-read, or take a shortcut?
-
-Human development workflows usually preserve the diff and discard this route. A pull request shows what changed. It rarely shows how the author found the change location, what misleading paths were explored, which abstractions were hard to discover, or which boundaries felt expensive to respect.
-
-Agents create an opportunity to keep that context-routing trace before it evaporates.
-
-This opportunity does not depend on a specific model weakness. Stronger models will still need to discover context. Better harnesses will still need routing signals to use. The interesting object is the interaction between the codebase, the model, and the harness: code structure, naming, tests, documentation, ownership rules, module boundaries, tool design, and retrieval behavior all shape the route.
-
-When reflection repairs those routing problems, it improves the next modification. Clearer locality helps the next agent find the relevant context faster. Clearer boundaries help it avoid shortcuts. Clearer ownership helps it place new capability where the design expects it. That is why the agent's struggle to gather context is telemetry: it reveals how the codebase can become easier for future agents to understand and modify reliably.
-
-That trace supports two readings inside the same post-task reflection, one for each way the routes fail.
-
-- **Fidelity**: did the task stay on the existing routes? This reading checks for missing paths, crossed boundaries (corrosion), and capabilities that have no defined owner yet.
-- **Fit**: what did following the route cost? This reading looks for drift: how far the modification closure spread, which contracts had to change, which boundaries had to be read through even though the patch respected them.
-
-Both readings run in the same pass, though they settle differently. Missing paths and unauthorized shortcuts can usually be judged and repaired on the spot; ownership gaps and fit concerns escalate to a human. Fit depends on whether the design still matches the work arriving at it—so the fit reading reports what this task paid, attaches any brief earlier notes logged for that boundary, and leaves the architectural call to a human.
-
-## 6. What Post-Task Design Reflection Checks
-
-Post-task design reflection stays small by turning the routing trace into a four-item checklist that brings together the closure discovery mechanism from [Locality Principles](/research/cmp/principles/locality-principles/) and the routing-trust checks from [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/). Reflection reads the trace twice: fidelity checks the first three items, and fit checks the fourth.
-
-### 6.1. Missing Path
-
-Did the agent struggle to find context that should have been easy to reach?
-
-This is a locality signal. The right file, test, registry, helper, or sibling change may already exist, but the codebase did not route the agent there clearly enough. The result is omission risk: related changes fall out of step, existing capabilities get reimplemented, and tests that should guide the change stay disconnected from the work.
-
-The repair is **Locality Repair**: add the smallest useful routing signal so the next reader can find the existing destination. That might be a comment, registry entry, contract test, README note, naming adjustment, better file placement, or nearby pointer to the canonical implementation.
-
-### 6.2. Unauthorized Shortcut
-
-Did the agent complete the task by crossing a boundary the architecture meant to preserve?
-
-This is a boundary signal. The patch may work locally while creating a new access path through internals, private state, implementation details, or the wrong layer. The result is boundary erosion: the system gains one more shortcut that future changes can copy.
-
-The repair is **Boundary Guard**: move the change back through the intended contract and make that contract easier to see. That might mean clarifying an interface, adding a contract test, making the existing owner explicit, documenting a forbidden dependency, or moving the patch to the proper layer.
-
-### 6.3. Unowned Capability
-
-Did the task reveal a capability with no clear home?
-
-This is a placement and ownership signal. The agent may need a cross-cutting helper, conversion, policy, or integration point, but the architecture gives no obvious answer for where it belongs. The result is duplication and inconsistency: each future task can place the same capability locally.
-
-The response is **detect and report**. Reflection should mark the ambiguous capability and surface the design decision: where should this live, who owns it, and what path should future changes follow?
-
-### 6.4. Costly Compliance
-
-Did following the routes cost more than the change deserved?
-
-This is a fit signal. Nothing was violated: the patch landed where the design says it belongs, yet respecting the design was itself the expensive part. A published port or schema had to change to carry a single feature; a routine modification closure spanned several architectural units; or a boundary had to be read through or worked around awkwardly just to stay compliant.
-
-The response is **report with history, do not conclude**. Reflection states what compliance cost in this task, attaches any earlier notes on the same boundary, and frames an open question in the language of the domain: *is a subscription a provider detail, or a new payment concept?* Someone who understands the domain can sometimes answer from a single case; more often, recording the observation and the human's disposition keeps the memory intact so recurring strain becomes visible across tasks.
-
-## 7. Telling Corrosion From Drift
-
-Shortcuts, broad closures, and duplicated logic appear in both corrosion and drift. When reflection carries a lightweight per-boundary memory—a short record of prior shortcuts, unowned capabilities, and costly-compliance notes on the boundaries this task touched—three differences separate the two:
-
-- **Violation.** Corrosion involves a broken or bypassed route. Drift does not need one: a fully compliant change can still expose that the route no longer fits.
-- **Distribution.** Corrosion is scattered—different places, different reasons, usually local convenience. Drift clusters around the same boundary and the same kind of task.
-- **Persistence.** A corrosion repair holds. A drift repair recurs, or leaves the code more awkward than the shortcut did.
-
-Persistence gives post-task reflection its single automatic escalation rule:
-
-> **A how-level repair that keeps recurring is no longer a how-level problem.**
-
-Before repeating a Boundary Guard on a boundary that already has a history of friction, reflection stops treating "route the change back" as the default and hands both options to the human: route it back, or reconsider the boundary.
-
-When those notes accumulate around one seam, the strain takes familiar CMP shapes: the same set of units changes together task after task ([Breadth](/research/cmp/shape/breadth/)); each new feature edits the published contract itself instead of varying behind it ([Boundary Principles](/research/cmp/principles/boundary-principles/)); the same shortcut or domain concept keeps returning; or a boundary never stops anyone and only charges carrying depth for a variation that never arrived. Take a payment boundary built around swapping providers, in a system whose real changes turn out to be payment semantics—<abbr title="Buy Now, Pay Later">BNPL</abbr>, subscriptions, revenue splitting. Each feature edits the gateway contract, reflection keeps catching shortcuts around it, and the provider behind it never changes. The history makes the mismatch hard to miss.
-
-One implementation of this practice is the `cs-reflect` skill in [cstack](https://github.com/leric/cstack). It runs the four checks at the end of an agent task, and keeps the per-boundary memory as an append-only ledger inside the repository (`.cstack/boundary-history.md`), so the history travels with the code instead of with any one session.
+Before repeating a Boundary Guard on a seam that already carries prior friction history, reflection stops treating "route the change back" as the default and hands both options to the human owner: reinforce the boundary, or reconsider the boundary shape.
 
 ### Why Fidelity and Fit Need Each Other
 
-Fidelity and fit belong in the same post-task design reflection because each fails without the other.
+Fidelity and fit belong in the same pass because each fails without the other:
 
-Fidelity without fit is blind. If reflection only ever restores the existing design, then under drift it restores an obsolete one. Each repair is locally correct, and together they entrench a boundary that no longer matches the work. The more diligent the repair loop, the more firmly the wrong shape is defended.
+- **Fidelity without fit is blind.** If reflection only restores the existing design, then under drift it faithfully entrenches an obsolete architecture. Every local repair looks disciplined while the whole system stiffens around the wrong seam.
+- **Fit without fidelity is noisy.** Drift becomes visible through clustering against a quiet background. In a codebase full of casual shortcuts, a boundary under genuine domain pressure looks indistinguishable from ordinary mess.
 
-Fit without fidelity is noisy. Drift usually reveals itself by clustering, and clustering is visible only against a quiet background. In a codebase full of casual shortcuts, a boundary under real pressure looks like every other boundary, and a closure that sprawls because of an earlier shortcut says nothing about the architecture.
+**Fidelity keeps the signal clean. Fit keeps fidelity honest.**
 
-Fidelity keeps the signal clean. Fit keeps fidelity honest.
+One reference implementation of this workflow is the `cs-reflect` skill in [cstack](https://github.com/leric/cstack), which runs the four checks while the execution trace is hot and records per-boundary observations alongside the repository so boundary memory outlives individual agent sessions.
 
-These signals have plain limits. They presuppose that the architecture's units and boundaries are declared somewhere, must set aside changes that are broad by nature (such as renames or dependency upgrades), and act as practical heuristics rather than rigid formulas. Most important, they only indicate that the fit may be off; they never decide what the replacement shape should be.
+## 6. Making Reflection Survive Team Scale
 
-## 8. Why Reflection Must Stay Small
+A reflection habit that feels effortless for a solo engineer can easily collapse on a twenty-person team if implemented naively. Five practical guardrails keep the loop lightweight and high-signal in production:
 
-Post-task design reflection is deliberately limited. It preserves execution fidelity to the existing design and reports where that design is under strain; it does not design the system on behalf of the team.
+1. **Trigger on signal, not on every micro-task.** Running reflection after a two-line typo fix or trivial CSS tweak creates alert fatigue and LLM busywork. Trigger it on high-signal changes: tasks touching multiple modules, modifying a boundary or contract, hitting repeated agent retry loops, or landing a non-trivial feature PR.
+2. **Keep feature PRs clean and prevent comment spam.** Silently folding `Locality Repairs` into a feature diff widens what human reviewers must inspect, and careless "helpful comments" rot quickly. Keep structural repairs in a separate commit (or defer them cleanly to a follow-up task), and prefer mechanical signals (exhaustive types, registries, contract tests, dependency lints) over prose pointers — retiring prose once code enforces the rule (echoing the Touched-Slice Local GC discipline in [Applying CMP to Legacy Codebases](/research/cmp/practice/applying-cmp-to-legacy-codebases/)).
+3. **Shard boundary history on multi-engineer teams.** A single repo-wide append-only file (like `.cstack/boundary-history.md`) works smoothly for a solo engineer or small team, yet becomes a merge-conflict magnet when twenty engineers ship daily. Larger teams should shard history per module or boundary (for example, `docs/boundaries/<name>.md`) or emit structured reflection notes in PR descriptions and aggregate them automatically in CI.
+4. **Account for both sides of the self-grading blind spot.** Same-session reflection excels at surfacing *conscious routing friction* (detours the agent took, boundaries it struggled against, declared rules it bypassed). On one side, it **cannot reliably catch silent unknown-unknown omissions**, where the agent never knew a sibling file or implicit invariant existed and tests stayed green; pair reflection with static exhaustiveness, standing contract tests, and human *what*-level review. On the other side, agents can also emit **false-positive friction** (blaming a codebase `Missing Path` for a sloppy grep query, inventing checklist findings when none exist, or losing early detours after mid-session context compaction). Require concrete trace citations, treat *"no friction observed"* as the normal default, and on long tasks append one-line friction notes to a temporary scratch log so context compaction does not erase early routing detours.
+5. **Close the loop with a real human triage cadence.** Escalations (`Unowned Capability` and recurring `Costly Compliance`) only prevent drift if someone acts on them. Surface immediate escalations in the PR summary, and review accumulated boundary histories on a lightweight recurring cadence (such as a 15-minute biweekly architecture triage) so boundary memory never turns into a write-only graveyard.
 
-That limit is the point.
+And if you are adopting CMP inside a legacy repository where boundaries are not declared yet, you do not need upfront diagrams to start: as outlined in [Applying CMP to Legacy Codebases](/research/cmp/practice/applying-cmp-to-legacy-codebases/), logging just `Missing Path` and `Unowned Capability` over a few weeks exposes your real hotspots and de facto seams organically.
 
-Many AI-caused reliability problems come from decisions being made implicitly. A patch introduces a new abstraction. A helper gains an accidental owner. A boundary moves because the direct edit was easier. A cross-cutting capability lands wherever the current task happened to be. The code works, but a design decision has been made without being named.
+## 7. Keeping Human Design Authority Intact
 
-Reflection should prevent that silent transfer of authority. It gives the agent a narrow responsibility: recognize whether this task followed the design that already exists, and surface the places where a real design decision is required.
+Post-task design reflection is deliberately narrow. It audits execution fidelity to the existing design and reports where that design is under strain; **it does not redesign the system on the team's behalf.**
 
-That is why the four checks in Section 6 are intentionally simple:
+That constraint is the core safeguard against silent architectural drift. Many AI reliability failures happen when a patch quietly introduces a new abstraction, assigns an accidental owner, or shifts a boundary simply because the direct edit was convenient. Keeping reflection narrow draws a crisp authority line:
 
-- **Missing Path**: repair discoverability when the destination already exists.
-- **Unauthorized Shortcut**: guard an existing boundary when the patch crossed it.
-- **Unowned Capability**: report the ownership gap when the destination has not been defined.
-- **Costly Compliance**: report what following the design cost—along with any prior history on that boundary—when compliance itself felt strained.
+- **Agents handle mechanical implementation and trace telemetry** (*how*): implementing behind contracts, proposing localized discoverability or boundary repairs, and carrying compliance friction plus its history back to the owner.
+- **Humans retain architectural judgment** (*what*): approving new capability owners, deciding whether recurring friction is noise or genuine drift, and redrawing boundaries when the domain moves.
 
-The first two can often produce a small fix. The third should usually produce a clear escalation, and the fourth always does. Reflection can say, "this capability needs a home," or "this boundary keeps hurting on this kind of change," without inventing a new architecture as if placement were just another implementation detail.
+Codebase maintainability erodes one modification at a time, so the feedback loop belongs at the same grain: one non-trivial task at a time, while the routing trace is still fresh.
 
-Drift raises that bar even further. Deciding that an architecture has drifted, and what should replace it, is **what**-level work of the hardest kind. It means recognizing that the domain's concepts or the system's real changes have moved, and redrawing boundaries to match. No check settles that. It takes a human with architectural judgment, and agentic engineering raises the demand for that judgment instead of lowering it.
-
-What reflection owes that human is evidence. Architects used to sense drift firsthand: they made the changes themselves and felt a boundary getting in the way. When agents make the changes, a human sees a stream of modifications that each pass their checks. The friction is still there, but it is felt by an agent that forgets it when the session ends. Carrying that friction—together with its brief history—to the person who owns the design is reflection's job. Deciding what to do about it is not.
-
-This keeps the **what / how** boundary intact. Humans remain responsible for behavior, contracts, boundaries, ownership, and design intent. Agents can handle the **how** inside those constraints: implement, test, refine, and use TDD to grind through the mechanical details.
-
-Reliable collaboration depends on that division of labor. The agent must learn to recognize where its implementation work ends and where human design authority begins. Post-task design reflection is the practice that makes that boundary visible after every modification.
-
-## 9. Why This Answers the Fear
-
-The fear is that AI will mess up the codebase. A patch passes tests, the diff looks reasonable, and the immediate task is done. Over time, the next change becomes harder because the relevant context is harder to find: the right files are less obvious, the right boundary is less visible, the existing capability is harder to reuse, and the human reviewer has to reconstruct more of the system before trusting the change. That is the maintainability failure CMP is built to address: the codebase stops routing future engineers and agents toward all the context they need.
-
-Post-task design reflection answers that fear by turning every modification into a small context-routing review.
-
-It keeps the loop at the same scale as the risk. Locality Repairs reduce the context cost of finding the next relevant file, test, helper, or sibling change. Boundary Guards keep existing design constraints visible at the point of change, so future agents can modify through the intended contract. Unowned Capability reports turn unclear placement into explicit design work, so future changes have a stable place to land and avoid duplicate code.
-
-There is a quieter version of the same fear: that a disciplined agent will keep the codebase tidy around a design that has stopped fitting the work. Costly Compliance reports answer that version. Inside the same post-task design reflection, a few lines of evidence—paired with any earlier notes on that boundary—show where obeying the design has become expensive, so a human can judge whether the design should change before more work is poured into defending it.
-
-This also keeps the **what / how** boundary intact. The agent can still move fast through implementation: write code, run tests, refine, and handle mechanical details. Reflection keeps behavior, contracts, boundaries, ownership, and design intent in the human-reviewed layer, where maintainability decisions belong.
-
-The rhythm matters most. Codebase maintainability erodes one modification at a time, so the repair loop should run one modification at a time as well. And because each reflection carries a light memory of the boundaries it touches, the same single-task loop surfaces recurring strain before it hardens into permanent drag. Put reflection at the end of every agentic task, while the context-routing trace is still fresh, and the system can lower context cost before the next task follows the same weak path.
-
-That is the promise: **keep the codebase modifiable, preserve human design authority, and make the next agentic modification easier to route correctly.**
-
-## Closing — Design in the Agent Era
+## Closing: Design in the Agent Era
 
 Agentic engineering changes the unit of software design.
 
-Design used to be judged mostly by how well it helped humans understand and change a system. Now it must also be judged by how well it helps agents discover the right context, follow the right constraints, and leave the system easier to modify after each change.
+Design used to be judged primarily by how well it helped human veterans hold a system in their heads. Now it must also be judged by how reliably it routes cold-start readers — human and agent alike — to the sufficient context for a correct modification, stops them at trustworthy boundaries, catches omissions mechanically, and leaves the codebase easier to modify after each change.
 
-That makes post-task design reflection more than a cleanup habit. It is a new design feedback loop for AI-maintained codebases. The agent's path through the codebase becomes evidence. Its friction becomes a signal. Its uncertainty reveals where the system has not made its own design legible enough. And the cost of following the design, carried faithfully to the human owner alongside its history, shows when the design itself is due for a decision.
+Across this series, every design move came back to that single ledger:
 
-Post-task design reflection closes that loop one modification at a time.
+- **CMP** prices design by context acquisition cost across realistic modifications.
+- **Depth, Breadth, and the four Context Transformations** explain how context cost behaves and how design reshapes it.
+- **Boundaries, Locality, Architecture, Testing, and Programming Languages** turn that lens into enforceable structure.
+- **Context Bets, AI Repricing, Lean Clean Architecture, Legacy Incrementalism, and Post-Task Design Reflection** put it to work in real repositories.
+
+With coding agents turning the agent's own route into evidence, software design stops being an upfront diagram reviewed once a quarter. It becomes a continuous feedback loop — keeping human attention on *what* matters, defending *how* mechanically, and closing the trust gap one modification at a time.

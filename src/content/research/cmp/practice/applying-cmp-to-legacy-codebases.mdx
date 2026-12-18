@@ -1,0 +1,121 @@
+---
+title: "Applying CMP to Legacy Codebases"
+description: "Most engineering happens in tangled brownfield repositories, not clean greenfield apps. This chapter shows how to apply CMP incrementally along active modification streams: mapping routes before moving code, grading boundary trust, locking hot seams with ratchets, carving policy on the hot path, and running touched-slice local GC on stale docs."
+book: cmp
+part: practice
+order: 4
+status: published
+version: "0.2"
+pubDate: Dec 18 2026
+updatedDate: Dec 18 2026
+canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/applying-cmp-to-legacy-codebases/"
+tags: ["CMP", "software-design", "legacy-code", "brownfield", "refactoring", "AI agents"]
+lang: en
+---
+
+Every example of inside-out Clean Architecture invites the same pushback from practicing engineers: *"That looks great for a greenfield service. My team maintains a 300,000-line monolith where controllers query the database directly, business rules live inside ORM callbacks, half the wiki is wrong, and nobody is giving us a quarter to rewrite it."*
+
+That pushback is completely justified. It is also where CMP pays off most, because CMP's own first principle forbids boiling the ocean.
+
+Remember the wording of the principle from [The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/): optimize context cost for **the modifications a system must realistically support**, not for static tidiness across every file in Git. In most production repositories, roughly 80% of the code is cold: rarely touched, already working in production, and generating almost no recurring modification cost. Launching a big-bang rewrite or a repo-wide documentation audit pays massive upfront risk to optimize code nobody is changing.
+
+Applying CMP to a legacy codebase follows the opposite discipline: **invest strictly along active modification streams (hotspots), climbing a low-risk ladder from Map to Check, then Carve, then Prune.**
+
+## Step 1: Map Routes Before You Move Code
+
+When teams inherit a messy codebase, the instinctive first move is to reorganize directories or extract abstractions. In brownfield systems, moving code before you understand its hidden couplings is expensive and dangerous. The cheapest, safest first move is CMP's **Index** operator — not a search engine or vector-embedding pipeline, just plain-text routing maps and co-change pointers checked into the repository.
+
+### Write a Thin Routing Map, Not a Code Mirror
+
+Resist forcing a new documentation hierarchy onto an existing repository. Start with a single, compact plain-text routing map (a short Markdown file at the repo root or in a tooling folder) that answers three questions for a cold-start reader or coding agent:
+
+1. **Where active truth lives:** links to the handful of living docs, schemas, or specs that are actually maintained (leaving existing paths where they are).
+2. **Who owns hot capabilities:** a brief map of high-churn modules and their entry points.
+3. **Known boundary debts:** explicit warnings where an area looks modular on paper yet leaks state, triggers hidden callbacks, or crosses module tables directly.
+
+Never copy function signatures or class trees into this file; code already holds that truth. Point to this routing map from your repo's agent entry file (`AGENTS.md`, `CLAUDE.md`, or module READMEs) so both cold-start humans and coding agents load it automatically without pretending the codebase is cleaner than it is.
+
+```markdown
+# Routing Map (Active Hotspots Only)
+- Checkout & Billing: `src/billing/checkout/`
+  - `DiscountPolicy` (`trusted` — pure module + unit suite + dependency lint)
+  - `PaymentGateway` (`verify` — contract tests exist; retry path still untested)
+  - `LegacyOrderModel` (`untrusted` — ORM `after_save` hooks trigger side-effect webhooks)
+- Co-change pointer (`billingStatus` enum): `src/billing/status.ts`, `src/jobs/reconcile.ts`, `src/reports/revenue.sql`, `src/webhooks/stripe.ts`
+```
+
+### Pin Hidden Closures With Co-Change Pointers
+
+Legacy bugs with coding agents most often come from **Breadth omission**: changing a billing status in one service while forgetting a background job, a reporting view, and a webhook serializer that implicitly switch on the same string. Before you refactor those four files into a shared abstraction, place a concise **co-change pointer** right at the hot entry point (a 3-line semantic comment or a lightweight registry listing the non-local files that must move together). It takes two minutes, touches zero runtime behavior, and immediately stops the next agent from missing half the closure.
+
+### Grade Boundary Trust Explicitly
+
+Greenfield design assumes boundaries are trustworthy stopping points. Legacy codebases are full of **porous abstractions**: service interfaces that mutate global state, helpers that silently swallow exceptions, or repository methods that trigger unexpected webhooks.
+
+When working in a legacy repository, treat boundary trust as an explicit attribute rather than a binary assumption:
+
+- **`trusted`:** the boundary carries a clear contract backed by types, tests, or dependency checks. Readers and agents can stop here.
+- **`verify`:** the boundary looks plausible, yet lacks mechanical enforcement. Spot-check the implementation before relying on its assumptions.
+- **`untrusted`:** a known leaky seam or legacy god-object that can lie about its side effects. Do not stop at its signature; read through it, and flag it as a candidate for containment when touched again.
+
+Explicit trust grading prevents the most common brownfield agent failure: treating a legacy wrapper as a clean stopping point and shipping a bug built on a false premise. Keep these grades strictly inside the thin routing map for **active hotspots** (never scattered across every file), and treat `trusted` as a status earned by Step 2's checks and ratchets rather than an unverified label.
+
+## Step 2: Lock Hot Seams With Checks and Ratchets
+
+Once routing stops silent omissions, the next step before moving code is **Check**: making existing behavior observable and preventing new decay from sneaking in alongside routine PRs.
+
+### Characterization Checks at the Seam
+
+Before extracting logic out of a tangled controller or service, pin down its externally observable behavior with **characterization and boundary contract tests** running against real or high-fidelity collaborators (the actual database engine, serialized payloads, or sandboxed external adapters). Do not lock down internal helper calls with mocks; lock down the inputs, database side effects, and outputs that production currently relies on. Once that safety net is green, an agent can refactor internals behind the seam with a real checkable target.
+
+### Ratchet Checks Instead of Repo-Wide Cleanup
+
+A common reason teams abandon static types, linters, or dependency rules in legacy repositories is the "500 existing errors" wall: turning on a strict check breaks the build everywhere, so the rule gets disabled.
+
+CMP solves this with **ratchets**:
+
+- Freeze existing violations into an explicit baseline allowlist (or scope rules to new and extracted directories).
+- Enforce strict rules — Dependency Rule direction, strict type-checking, no `as any` or `@ts-ignore` escape hatches, banned cross-module table reads — on **every new file and every newly extracted policy module**.
+
+A ratchet separates **past debt** from **future corrosion**. You never stall product shipping to clean up 2019 code, yet every newly carved seam stays clean from day one.
+
+## Step 3: Carve Hot Policy Out Incrementally
+
+Only after a hotspot proves itself through repeated tasks — and sits behind a characterization check and a ratchet — do you spend effort restructuring it.
+
+Rather than scheduling a speculative "Clean Architecture sprint," attach extraction directly to real feature work (**Strangler on the Hot Path**):
+
+1. Suppose a product ticket lands on a tangled 800-line `CheckoutController` that mixes HTTP parsing, ORM queries, discount eligibility rules, and Stripe API calls.
+2. Do not rewrite the whole controller or introduce five ceremonial layers. Extract **only the business policy touched by this ticket** (for example, `evaluateCheckoutDiscount(cart, customer, now)`) into a small, pure, framework-free module with explicit typed inputs and outputs.
+3. Keep the legacy controller as an ugly, temporary outer shell that fetches data, invokes the new pure policy unit, and persists the result. When the hotspot is heavily tangled with shared database tables, lazy-loaded ORM relations, or `after_save` callbacks, first reorganize the handler into a **gather → compute → persist** split (or wrap the shared table behind a narrow read/write seam) so the extracted policy runs on plain snapshots without triggering hidden persistence side effects.
+4. Put the new policy module inside your ratcheted zone (no framework or ORM imports allowed) and cover its edge cases with fast in-memory policy tests.
+
+Notice what happens after ten ordinary product tasks. Nobody ran a risky rewrite, and 80% of the monolith stayed untouched. Yet the 20% of the repository absorbing 80% of real modifications steadily separates into small, legible *what* policy modules backed by reliable checks, while the legacy framework code recedes to the outer shell where it belongs.
+
+## Step 4: Govern Stale Knowledge With Touched-Slice Local GC
+
+Legacy repositories carry a hidden context hazard that hurts coding agents even more than messy code: **append-only documentation rot.**
+
+Over years of normal delivery, teams accumulate outdated wikis, superseded <abbr title="Architecture Decision Records">ADRs</abbr>, half-true READMEs, and piecemeal "WARNING: don't forget X" comments. Human veterans quietly filter out stale docs from memory. Coding agents do not; they read a contradicted warning literally, follow an obsolete convention, or preserve dead assumptions at high speed.
+
+Yet launching a quarter-long documentation cleanup fails for the same reason big-bang rewrites fail: it audits cold areas while fresh drift accumulates in hot ones. The practical discipline is **Touched-Slice Local Garbage Collection (Local GC)**, run by the coding agent as part of the same pre-PR reflection pass introduced in the next chapter (so the team maintains one lightweight habit rather than two separate rituals). Inspect **only** the docs, routing maps, and co-change comments touched by the current change, verified against the final `git diff`, and apply four concrete actions:
+
+- **`ADD`:** record only durable, non-obvious truth that the diff itself cannot express (a new boundary owner, a cross-service invariant, or the hidden *why* behind a constraint).
+- **`RESOLVE`:** whenever shipped code contradicts a touched doc, reconcile it immediately instead of appending a new caveat below the old lie.
+- **`COMPRESS`:** when a doc section accumulates three or more piecemeal exceptions, rewrite it into one concise current-state rule or table.
+- **`PRUNE`:** delete dead notes and **retire prose warnings the moment they sink into code**. Once a rule is enforced by a static type, a contract test, or a lint ratchet, keeping the old prose reminder in a markdown file only adds noise and future drift risk.
+
+Knowledge belongs in the strongest mechanism that can carry it: types and lint checks first, executable tests second, and concise living prose only for what code cannot enforce.
+
+## Cold-Starting Without a Declared Architecture
+
+One practical objection remains: *"What if our legacy repo has no declared architecture at all — no module boundaries, no architecture map, not even agreement on who owns what?"*
+
+You do not need an upfront architecture diagram to begin. Start with **observation before declaration**: for two to three weeks of ordinary tasks, capture only two friction signals whenever an engineer or agent finishes a change:
+
+- **Missing Paths:** where did the author take multiple detours to locate a concept or a co-changing file?
+- **Unowned Capabilities:** where did a behavior have no clear canonical owner, tempting copy-paste or arbitrary placement?
+
+Within a few sprints, those raw traces cluster sharply around a handful of high-churn seams. Those clusters *are* your codebase's real modification stream, showing you exactly where to place your first routing map, ratchet, and extracted policy boundary.
+
+Turning that task-by-task trace into a lightweight, repeatable governance loop — without drowning a team in process — is the subject of the final chapter: [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).

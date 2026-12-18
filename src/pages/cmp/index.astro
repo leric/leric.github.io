@@ -187,6 +187,14 @@ const parts: RoadmapPart[] = [
 			},
 			{
 				num: 16,
+				title: "Applying CMP to Legacy Codebases",
+				description:
+					"Most real engineering happens in tangled brownfield repositories, not clean greenfield apps. This chapter shows how to apply CMP incrementally along active modification streams: mapping routes before moving code, grading boundary trust, locking hot seams with ratchets, carving policy on the hot path, and running touched-slice local GC on stale docs.",
+				status: "published",
+				href: "/research/cmp/practice/applying-cmp-to-legacy-codebases/",
+			},
+			{
+				num: 17,
 				title: "Post-Task Design Reflection",
 				description:
 					"Solving the reliability problem of AI programming through context routing. This chapter explains why agents can erode codebases, how post-task reflection turns each modification into locality repair, boundary guards, and ownership signals, and how the same trace exposes architectural drift.",
@@ -194,7 +202,7 @@ const parts: RoadmapPart[] = [
 				href: "/research/cmp/practice/post-task-design-reflection/",
 			},
 			{
-				num: 17,
+				num: 18,
 				title: "How to Design a CMP-aware Coding Agent",
 				description:
 					"Embeds CMP directly into a coding agent's workflow through two mechanisms: a pre-task planner that maps depth, breadth, and modification closure before touching code, and a post-task reflection loop that repairs boundaries and locality after each change. The aim is an agent that reasons about design in terms of boundary, locality, and context cost — actively maintaining and tightening architectural seams so the codebases AI maintains stay cleaner than the ones humans maintain.",
@@ -207,14 +215,14 @@ const parts: RoadmapPart[] = [
 		label: "Part V — Open Frontiers",
 		chapters: [
 			{
-				num: 18,
+				num: 19,
 				title: "Can Context Cost Be Measured?",
 				description:
 					"Context cost may not be directly measurable, but its traces can be observed: retrieved files, failed localization, missed edits, patch breadth, test failures, review corrections, and static structure. What would a credible, comparable metric look like?",
 				status: "planned",
 			},
 			{
-				num: 19,
+				num: 20,
 				title: "What Will Software Engineering Become?",
 				description:
 					"When agents become routine participants in software work, the question extends beyond codebase structure. Deployment, infrastructure, reliability, performance, operations, security, observability, and product iteration all become part of the agent-era engineering system. This chapter asks what software engineering becomes when the whole lifecycle—not just the codebase—must be redesigned around human judgment, machine execution, and continuous feedback.",
