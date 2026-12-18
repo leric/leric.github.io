@@ -71,7 +71,7 @@ An interface named `OrderHandler` can be declared with typed method signatures a
 
 So far we have described what a boundary does. The harder question is how to design a good one.
 
-The L and I parts of the SOLID principles answer the first half of this question: what does a good boundary look like?
+The L and I parts of SOLID answer the first half of this question: what does a good boundary look like?
 
 - Liskov Substitution Principle asks: can different implementations satisfy this contract without forcing the caller to load each implementation's special behavior?
 - Interface Segregation Principle asks: does this caller receive only the context required for its modification class, rather than a large surface of unrelated methods, states, and failure modes?
@@ -86,19 +86,13 @@ DIP is often explained as "depend on abstractions, not concrete implementations,
 
 **Who wrote the interface?**
 
-There is an old saying in product thinking: **the customer is always right**.
+In code, a provider-shaped abstraction takes whatever a vendor or subsystem can offer and wraps it in an interface. Because the provider does not know how it will be used, it is tempting to expose everything "just in case."
 
-It does not mean customers are factually correct about everything. It means the value of a product must be defined from the side that pays the cost. A supplier should not put something on the shelf merely because they can produce it. The shelf should be organized around what the customer is willing to pay for.
+This predictably breaks both LSP and ISP. A `PaymentProvider` interface modeled after Stripe might expose a `charge()` method with Stripe-specific parameters and error codes. Swap in PayPal, and the caller learns the contract never truly abstracted anything: PayPal's pre-authorization model does not fit, and the error codes do not map. The caller must know which provider sits behind the interface. That is LSP failing. The same interface might expose thirty methods (charge, refund, dispute, subscription, invoice, webhook management) even though the client only needs charge and refund. The client still has to navigate the full surface. That is ISP failing.
 
-Software boundaries work the same way.
+A client-shaped abstraction asks a different question: what does the client actually need to do its job? Which concepts is the client willing to pay a context cost for? Which failure modes must be visible to the client's reasoning? Which provider differences should remain behind the boundary? These questions lead to names the client can reason with: not `StripeChargeRequest`, but `PaymentIntent`; not `StripeChargeResult`, but `PaymentOutcome`; not a provider's raw error code set, but the modification semantics the client actually cares about (declined, retryable, needs <abbr title="3-D Secure: cardholder authentication protocol">3DS</abbr>).
 
-In code, a provider-shaped abstraction is like a supplier-driven product. It takes whatever the provider can offer and wraps it in an interface. Because it does not know how it will be used, it is tempting to include everything "just in case."
-
-This predictably breaks both LSP and ISP. A `PaymentProvider` interface modeled after Stripe might expose a `charge()` method with Stripe-specific parameters and error codes. Swap in PayPal, and the caller learns the contract never truly abstracted anything: PayPal's pre-authorization model does not fit, and the error codes do not map. The caller must know which provider sits behind the interface. That is LSP failing. The same interface might expose thirty methods — charge, refund, dispute, subscription, invoice, webhook management — even though the client only needs charge and refund. The client still has to navigate the full surface. That is ISP failing.
-
-A client-shaped abstraction asks a different question: what does the client actually need to do its job? Which concepts is the client willing to pay a context cost for? Which failure modes must be visible to the client's reasoning? Which provider differences should remain behind the boundary? These questions will lead to names the client can reason with. Not `StripeChargeRequest`, but `PaymentIntent`. Not `StripeChargeResult`, but `PaymentOutcome`. Not a provider's raw error code set, but the modification semantics the client actually cares about: declined, retryable, needs <abbr title="3-D Secure — cardholder authentication protocol">3DS</abbr>.
-
-This is the real value of Dependency Inversion: it gives authorship of the contract back to the client. More than that, it gives naming authority back to the client. Once the contract is authored by the client, LSP and ISP become less like external rules and more like consequences.
+This is the real value of Dependency Inversion: it gives authorship of the contract back to the client, and with it naming authority. Once the contract is authored by the client, LSP and ISP become less like external rules and more like consequences. (One practical boundary applies: when a shared platform serves dozens of heterogeneous clients, letting each client invent a bespoke interface can create excessive adapter layers; in that setting, a canonical shared domain contract or published language earns its keep, while each client still consumes only the narrow slice it needs.)
 
 LSP holds because the contract describes the semantics the client needs. Any implementation that satisfies those semantics can be substituted without forcing the client to load subtype-specific behavior.
 
@@ -136,7 +130,7 @@ Suppose a payment system is designed around provider replacement. But the real c
 
 The third failure mode is context leakage.
 
-A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes pure **carrying depth**: a cost that every change passing through it must pay, whether or not the change benefits from it.
+A payment interface that still requires callers to understand Stripe error codes, PayPal state machines, or bank-channel timeout behavior has not formed a semantic boundary. It has renamed provider details without containing them. The caller must understand `PaymentOutcome` and the provider-specific behavior hidden beneath it. The implementer must satisfy the contract and still accommodate caller-specific assumptions. Neither side's context has been cut cleanly. The boundary becomes pure **carrying depth**: a toll booth that every change passing through it must pay, without giving callers a trustworthy place to stop.
 
 The fourth failure mode is misleading naming.
 
@@ -152,6 +146,6 @@ One sentence captures boundary principles:
 
 > A good boundary lets local code do the right thing without needing a big-picture view.
 
-It does not prescribe interfaces, modules, services, schemas, protocols, or types. It prescribes responsibility contracts to exclude implementation details, collaborator construction, provider-specific behavior, and caller-specific assumptions from the required context of future modifications.
+It does not prescribe interfaces, modules, services, schemas, protocols, or types. It prescribes semantic contracts that exclude implementation details, provider-specific behavior, and caller-specific assumptions from the required context of future modifications.
 
 The next group of principles shifts from Depth to Breadth. DRY, cohesion, and SRP are less about stopping a reader from digging into details, and more about connecting related modification points: how repeated judgments are merged, how scattered context becomes discoverable, and how a set of related changes gets an index.

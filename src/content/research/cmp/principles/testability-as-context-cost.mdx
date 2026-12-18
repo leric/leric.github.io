@@ -1,6 +1,6 @@
 ---
-title: "Testing: Testability as Context Cost"
-description: "Testability is the cost of acquiring the context needed to verify behavior. This chapter connects testing to CMP through verification context — entry, state, dependency, effect, and observation — and explains why TDD applies testability pressure early."
+title: "Testing as Boundary Enforcement"
+description: "Testing is CMP's primary runtime Check operator. This chapter explains why tests must guard boundary contracts rather than implementations, why executable checks are what make delegating the how layer safe in the AI coding era, and how to break the self-confirming test loop."
 book: cmp
 part: principles
 order: 4
@@ -9,86 +9,87 @@ version: "0.2"
 pubDate: May 28 2026
 updatedDate: Dec 17 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/principles/testability-as-context-cost/"
-tags: ["CMP", "software-design", "testing", "testability", "TDD"]
+tags: ["CMP", "software-design", "testing", "testability", "boundaries", "verification"]
 lang: en
 ---
 
-Engineers have long observed that hard-to-test code is often hard to maintain. This is usually treated as a practical testing problem: the code has too many dependencies, too much hidden state, or too many side effects. Those observations are correct, but they are symptoms of a deeper structure.
+In [Boundary Principles](/research/cmp/principles/boundary-principles/), we argued that a boundary earns its keep only when it serves as a **stopping point**: a reader can understand and trust what crosses the boundary without opening the implementation behind it. In [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/), we saw how system-level structure routes a change to the right owners.
 
-Testing a behavior requires context.
+Yet a boundary defined only by signatures, conventions, or comments is still a social agreement. Over a stream of modifications, implementations drift from what callers assume, and once a caller gets burned by a broken assumption, the boundary stops functioning as a stopping point.
 
-To write a meaningful test, a developer must know how to trigger the behavior, what state must exist, which dependencies influence the result, which side effects must be controlled, and what observable outcome proves the behavior is correct. When that context is small, explicit, and easy to control, the behavior is easy to test. When that context is large, hidden, or unstable, the behavior is hard to test.
+In [Context Transformation](/research/cmp/shape/context-transformation/), **Check** is the operator that turns an assumption into an executable signal that fails loudly when violated. Testing is the codebase's primary runtime **Check** operator. It is what turns a boundary from a promise into an enforceable contract.
 
-This gives testability a direct CMP interpretation:
+## Testability Is a Context-Cost Signal
 
-> Testability is the cost of acquiring the context needed to verify behavior.
+Software engineers have long observed that hard-to-test code usually signals poor design. CMP gives that familiar intuition a precise operational meaning:
 
-This is the main connection between testing and the Context Minimization Principle. Testing itself is a safety net for modification, but testability reveals whether the design has shaped behavior into a form whose verification context is cheap to acquire. This also explains why engineers have long treated testability as a design signal: a design that is easy to test is often easy to modify for the same reason — the relevant behavior can be reached, controlled, and observed through a bounded context.
+> **Testability is the cost of acquiring the context needed to verify behavior.**
 
-## Testing Requires Verification Context
+To verify a behavior, a test must reach an entry point, construct the required preconditions, isolate external collaborators, contain side effects, and assert an observable outcome. When verifying a single business rule requires booting half the application, seeding unrelated tables, and stubbing five internal helpers, the test is directly measuring excessive **Depth** and tangled policy and mechanism.
 
-Testing is sometimes described as simply checking whether code works. But meaningful testing requires more than executing code. It requires enough context to verify behavior.
+Under time pressure, high verification context cost pushes both humans and coding agents toward shortcuts: brittle mock chains, assertions against private helpers, or shallow snapshots. That classic observation is worth noting, yet in the era of coding agents it is no longer the most important thing testing does.
 
-That context has several recurring parts.
+## Testing's Architectural Role in Agentic Coding
 
-**Entry context** is the cost of reaching the behavior. Can the behavior be triggered through a clear function, service, API, or component boundary, or must the whole application be started before the behavior appears?
+When coding agents generate code at high speed, implementation becomes cheap while human review attention remains scarce. As introduced in [Context-Cost-Driven Software Design](/research/cmp/start/core-thesis-and-contributions/), teams respond by concentrating human judgment on **what** (business policy, domain rules, and externally observable boundary contracts, whether on a policy/mechanism port or a vertical feature slice) and delegating **how** (adapters, persistence, retries, serialization, concurrency, and transport mechanics) behind clean boundaries.
 
-**State context** is the cost of preparing the situation in which the behavior runs. Can the required state be constructed locally, or does it depend on hidden global state, old database records, background jobs, or environment configuration?
+That division of labor elevates testing from a regression safety net into a load-bearing architectural pillar.
 
-**Dependency context** is the cost of controlling collaborators. Can dependencies be provided explicitly, replaced, or isolated, or does the behavior reach directly into infrastructure, clocks, networks, file systems, queues, or external services?
+### Guarding Boundary Contracts, Not Implementations
 
-**Effect context** is the cost of isolating side effects. Does the behavior produce a focused result, or does it scatter consequences across logs, caches, events, database writes, background work, and remote calls?
+A test suite can target two fundamentally different things: **how** a module is currently wired internally, or **what** its boundary promises to callers.
 
-**Observation context** is the cost of knowing whether the behavior was correct. Is there a stable output, state transition, event, or API response to assert, or is the only visible evidence an internal call sequence?
+- **Implementation-coupled tests** mirror internal call sequences, mock private collaborators, and assert incidental intermediate state. They break whenever internals are refactored, yet still pass when the real boundary contract fails.
+- **Boundary-contract tests** verify the semantic promise at the boundary itself: preconditions, postconditions, state invariants, and failure semantics. They leave the implementation behind the boundary free to change, while proving that any caller can safely stop at the contract.
 
-These are not testing details. They are design facts exposed by testing. A testable design makes these contexts cheap to acquire. An untestable design makes the test writer gather too much surrounding context before even reaching the behavior under test.
+In CMP terms, boundary-contract tests are **the guardians of boundaries**. Without them, callers (human or agent) cannot trust that a module still honors its contract, so Depth quietly expands back into the internals.
 
-## Testability as a Design Signal
+### Defending the *How* Layer
 
-The design signal appears most clearly in local testability: the ability to verify a unit, function, component, or service behavior at a local boundary.
+Delegating *how* behind clean boundaries frees humans from reading every line of boilerplate and infrastructure glue, yet it also concentrates real operational risk inside the implementation layer: broken idempotency, timeout and retry bugs, serialization mismatches, concurrency races, query regressions, and swallowed errors.
 
-A local behavior should usually have a local verification path. A small rule should be reachable without starting the whole application. A service behavior should be testable without unrelated setup. A component should expose an outcome that can be asserted without inspecting its private steps.
+Human code review does not scale to catch those failures line by line across agent-generated diffs. Executable checks are what make delegation trustworthy, and a clean boundary splits verification cleanly across its two sides:
 
-This gives local testability a simple standard:
+- **Policy surfaces (*what*)** stay small and legible enough for humans to read, decide, and own directly, backed by fast, deterministic in-memory checks that verify combinatorial business rules and edge cases humans cannot reliably simulate in their heads.
+- **Delegated implementations (*how*)** are defended by boundary contract and invariant checks run against **real or high-fidelity collaborators** (real database engines, wire-faithful test environments, injected faults and clocks) rather than self-authored mocks. Isolating external I/O makes policy tests cheap, whereas testing an adapter against a simplified mock introduces **fake drift**: the suite stays green while real queries, wire formats, and retry paths fail in production.
 
-> A design is more locally testable when local behavior can be verified locally with enough confidence.
+Without faithful runtime checks defending the *how* layer, delegating implementation to agents is not leverage. It is unverified risk.
 
-A clear entry point, constructible state, explicit dependencies, limited side effects, and observable results all lower the context cost of local testing. They also indicate that the behavior has been shaped into a boundary that is easier to understand and modify.
+## Breaking the Self-Confirming Test Loop
 
-Poor local testability also explains many bad tests. When meaningful behavior is expensive to trigger, control, or observe, coverage pressure pushes developers toward cheap substitutes: asserting private helper calls, mocking long collaborator chains, freezing large snapshots, or testing incidental branches. These tests raise coverage numbers, but they do not create a trustworthy safety net. They are symptoms of high verification context cost.
+In agentic coding, writing tests is no longer slow. That changes the dominant failure mode from *missing tests* to **tautological (self-confirming) tests**.
 
-This is why testability is one of the clearest everyday signals of CMP. Code that is easy to test is not automatically well designed, but persistent difficulty in testing ordinary application logic often means the design has made verification context larger than the behavior itself requires. The same excess context usually makes future modification harder as well.
+When the **same** agent writes an implementation patch and then generates unit tests for it in the same pass, those tests frequently describe what the code just did rather than what the boundary must guarantee. Even in test-first workflows, if the same agent invents both the test assumptions and the implementation from a partial view of the system, it can encode its own blind spots into a green suite, or worse, relax assertions and mock away real collaborators simply to turn a failing test green. Coverage climbs while boundary trustworthiness drops.
 
-## TDD as Early Testability Pressure
+Preventing self-confirming tests is not a prompting trick. It is an architectural ownership rule: **boundary contract tests belong to the human-owned *what* surface, not the delegated *how*.**
 
-TDD is often presented as a testing technique: write a failing test, make it pass, then refactor. Its deeper design effect is that it exposes verification context cost before implementation convenience takes over.
+That ownership split works across both stable and evolving boundaries:
 
-When tests are written after implementation, the implementation is already present. There are private helpers, branching structures, data flows, collaborators, and incidental details. Tests often follow that shape. They may confirm how the current implementation works rather than what behavior should remain stable.
+1. **Fixed standing contracts during implementation passes.** For high-value ports and shared seams (such as a payment gateway, persistence repository, or event publisher), a standing contract suite lives at the boundary rather than with any single implementation. An agent adding or rewriting an adapter must satisfy the existing suite untouched; quietly weakening a standing assertion to turn a build green is test-layer **Corrosion** (echoing [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/)).
+2. **Contract test diffs as the human review gate when requirements evolve.** Everyday product work frequently changes the boundary contract itself rather than merely swapping an implementation behind a frozen port. Decoupling ownership means authoring or reviewing behavioral contract changes independently of the implementation pass, so a human approves the new promise rather than letting the patch author invent its own passing standard.
 
-TDD reverses the order. Before implementation exists, the developer must first ask:
+Once ownership is decoupled, two assertion properties determine whether those checks actually protect the architecture:
 
-- What behavior should be triggered?
-- What state is needed?
-- Which dependency must be controlled?
-- What result should be observable?
-- What failure would prove the behavior is wrong?
+- **Behavioral invariants over call-path mirroring.** Rather than asserting that internal helper A called helper B with mocked arguments, high-leverage checks verify invariants across realistic failure modes: repeated requests remain idempotent, invalid state transitions are rejected, timeouts surface typed failures instead of silent drops, and domain rules hold across wide input ranges.
+- **Dynamic and cross-boundary completeness checks on Breadth.** Tests do not guard Depth alone. As noted in [Locality Principles](/research/cmp/principles/locality-principles/), executable checks also guard modification closures the compiler cannot see statically (such as plugin registries, serialized wire schemas, config mappings, or dynamic languages), turning a Breadth omission risk into an immediate runtime failure.
 
-These are questions about verification context. If the answer is hard, the design pressure appears early. The developer needs a better entry point, simpler setup, more explicit dependencies, fewer hidden side effects, or a clearer observable result. TDD makes those needs visible before the implementation hardens around a less testable shape.
+Building and maintaining standing contract suites and high-fidelity checks carries real cost, and **over-specified contract tests** that pin incidental implementation details create their own form of carrying depth by blocking safe refactors. These checks earn their keep on high-risk seams and shared boundaries rather than on every internal function. How to price that investment as AI lowers the cost of code is a practical trade-off we examine in [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/).
 
-That is why TDD often improves design. Not because tests written first have magical power, but because the code must be designed from the outside of the behavior inward. The implementation must serve a testable contract instead of forcing tests to adapt to an accidental implementation structure.
+## Avoiding Test-Induced Design Damage
 
-For AI coding agents, this pressure is especially useful. An agent can quickly produce a plausible patch and then generate tests that merely follow the code it just wrote. A test-first workflow changes the order: before changing implementation, the agent must state what behavior should be verified and what observable result will prove it. This does not make the agent reliable by itself, but it reduces one common failure mode of agent-written tests: tests that validate the implementation rather than the behavior.
+Anchoring tests to genuine boundary contracts also guards against an older trap: **splitting cohesive code purely to make mocking easier.**
 
-In CMP terms, TDD is not a new design principle. It is an early pressure toward lower verification context cost.
+In [Boundary Principles](/research/cmp/principles/boundary-principles/), we noted that an interface with a single implementation and no real variation axis charges **carrying depth** without lowering comprehension cost. When teams carve cohesive logic into dozens of pass-through interfaces solely to mock internal collaborators in unit tests, local test setup appears tidy while system-wide Depth and Breadth inflate.
 
-## Testing as a Side View of CMP
+CMP draws a clean line:
 
-Engineers already use testability as a practical signal of design quality. CMP explains why that signal is reliable: to test behavior, one must acquire the context needed to trigger, control, and observe it. When that cost is low, behavior tends to have clear boundaries, explicit dependencies, local state, stable contracts, and observable effects. These are exactly the design qualities that make modification easier.
+- Introduce boundaries around **genuine policy/mechanism seams** and **expensive or non-deterministic external I/O** (databases, clocks, network services, external APIs), where isolating the collaborator lowers context cost for both verification and future change.
+- Keep cohesive internal logic together and verify it through its public behavioral boundary, rather than tearing internals apart to mock private collaborators.
 
-So the lesson is simple:
+## From Runtime Sampling to Exhaustive Enforcement
 
-> Testability is not merely about tests. It is an observable form of context cost.
+Testing turns boundaries from conventions into executable contracts, reveals hidden verification context cost, and provides the structural safety net that makes delegating the *how* layer to coding agents viable.
 
-To test behavior, you must acquire the context needed to trigger, control, and observe it. When that context is expensive, tests become brittle, mock-heavy, shallow, or skipped. When that context is cheap, the same behavior is usually easier to understand and modify.
+Yet runtime tests share one fundamental ceiling: **they are samples.** A test suite can only verify the inputs, paths, and scenarios someone thought to exercise. When a boundary invariant or completeness rule is important enough that sampling is not sufficient, we want the toolchain to check it exhaustively across every call site on every build, before a single test runs.
 
-That is the CMP reading of testing. Testing provides the safety net, testability reveals the context cost of building that safety net, and TDD applies that pressure early enough to influence design.
+That brings us to the deepest layer of boundary infrastructure: [Programming Languages Are Boundary Infrastructure](/research/cmp/principles/programming-languages-as-boundary-infrastructure/).
