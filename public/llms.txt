@@ -10,13 +10,13 @@ CMP proposes a common evaluation criterion for software design trade-offs. Its a
 
 Reduce, Relocate, Index, and Check change acquisition work, not necessarily information volume. Depth and Breadth describe how costs grow; architecture routes acquisition. More types, tests, or documentation can improve a design even when token consumption rises. These are theoretical arguments and worked examples, not a universally calibrated metric or established empirical gains.
 
-- [Core Thesis & Contributions](https://www.contextcost.dev/research/cmp/start/core-thesis-and-contributions/): five connected claims, contrasting design decisions, limitations, and reading-check questions.
-- [核心主张与贡献（中文）](https://www.contextcost.dev/zh/research/cmp/start/core-thesis-and-contributions/)
+- [Context-Cost-Driven Software Design](https://www.contextcost.dev/research/cmp/start/core-thesis-and-contributions/): why AI coding exposes codebase context debt, what CMP adds beyond classic design principles, and three concrete AI-era shifts.
+- [上下文成本驱动的软件设计（中文）](https://www.contextcost.dev/zh/research/cmp/start/core-thesis-and-contributions/)
 
 ## Canonical work
 
 - [CMP — Context-Cost-Driven Software Design](https://www.contextcost.dev/cmp/): the evolving CMP online series.
-- [CMP preprint (v1.0.1, DOI)](https://doi.org/10.5281/zenodo.21331759): the fixed, citable PDF edition.
+- [CMP preprint (v1.1.0, DOI)](https://doi.org/10.5281/zenodo.25372013): the fixed, citable PDF edition.
 - [CMP research chapters](https://www.contextcost.dev/research/cmp/): individual chapters, with version and update metadata.
 - [CMP print edition](https://www.contextcost.dev/cmp/print/): a noindex, printable compilation of published chapters.
 
@@ -26,7 +26,7 @@ Retain "CMP" for the online book, its chapters, language editions, print edition
 
 Preferred citation:
 
-> Lianghui Zhang. (2026). *Context Minimization Principle* (Version v1.0.1) [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.21331759
+> Lianghui Zhang. (2026). *Context Minimization Principle* (Version v1.1.0) [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.25372013
 
 The CMP online book and research chapters are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The website source code, third-party assets, and non-CMP content are not covered by that license unless explicitly stated.
 

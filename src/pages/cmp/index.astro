@@ -1,6 +1,14 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { AUTHOR_JSON_LD, CMP_PUBLICATION, CMP_SOURCE_REPO, SITE_TITLE } from "../../consts";
+import {
+	CMP_PART_ORDER,
+	cmpEntryPath,
+	cmpPartLabel,
+	getCmpChapters,
+	isCmpChapterPublished,
+} from "../../lib/research-cmp";
 
 const pageTitle = `CMP — Context-Cost-Driven Software Design — ${SITE_TITLE}`;
 const pageDescription =
@@ -25,212 +33,24 @@ const jsonLd = {
 	sameAs: [CMP_SOURCE_REPO],
 };
 
-type ChapterStatus = "published" | "planned";
+const all = await getCollection("research");
+const published = getCmpChapters(all, "en").filter(
+	(e) => isCmpChapterPublished(e.data.status) && !e.id.endsWith("/core-thesis-and-contributions"),
+);
 
-interface Chapter {
-	num: number;
-	title: string;
-	description: string;
-	status: ChapterStatus;
-	href?: string;
-}
-
-interface RoadmapPart {
-	id: string;
-	label: string;
-	chapters: Chapter[];
-}
-
-const manifesto: Chapter = {
-	num: 1,
-	title: "Software Design Through the Lens of Context Cost",
-	description:
-		"Every change depends on knowledge of existing behavior. An everyday form change introduces Context Cost, its role in software design, and CMP as the core principle.",
-	status: "published",
-	href: "/research/cmp/start/reliable-coding-agents-need-better-codebases/",
-};
-
-const parts: RoadmapPart[] = [
-	{
-		id: "foundations",
-		label: "Part I — Foundations",
-		chapters: [
-			{
-				num: 2,
-				title: "Software Is Made of Modifications",
-				description:
-					"Why software development is better understood as continuous modification rather than one-time creation. Features, bug fixes, refactoring, review, and testing all revolve around changing a living system safely.",
-				status: "published",
-				href: "/research/cmp/foundations/software-is-made-of-modifications/",
-			},
-			{
-				num: 3,
-				title: "The Context Minimization Principle",
-				description:
-					"The three constraints that turn CMP into a working comparative frame, and the mechanics of context cost—including why it depends on what is encoded and who is reading.",
-				status: "published",
-				href: "/research/cmp/foundations/the-context-minimization-principle/",
-			},
-			{
-				num: 4,
-				title: "Why Stronger Models Won't Abolish Context Cost",
-				description:
-					"Why million-token context windows and smarter future AI change how context is managed, without removing the underlying need for low-context software design.",
-				status: "published",
-				href: "/research/cmp/foundations/why-stronger-models-wont-abolish-context-cost/",
-			},
-		],
-	},
-	{
-		id: "shape",
-		label: "Part II — The Shape of Context",
-		chapters: [
-			{
-				num: 5,
-				title: "Depth: When Simple Calls Become Long Investigations",
-				description:
-					"Depth is the context cost of acquiring the behavioral meaning of a focal artifact. This chapter explains why a short call site can hide a long investigation, and why boundaries only stop traversal when their contracts do the work.",
-				status: "published",
-				href: "/research/cmp/shape/depth/",
-			},
-			{
-				num: 6,
-				title: "Breadth: The Things You Forgot to Change",
-				description:
-					"Breadth is the cost of acquiring every artifact that must be considered together for a realistic change to be correct — and of knowing the modification closure is complete.",
-				status: "published",
-				href: "/research/cmp/shape/breadth/",
-			},
-			{
-				num: 7,
-				title: "Context Transformation: How Design Changes the Shape of Context",
-				description:
-					"Breadth selects artifacts; depth prices each one. Design moves transform context by reducing, relocating, indexing, or making it checkable.",
-				status: "published",
-				href: "/research/cmp/shape/context-transformation/",
-			},
-		],
-	},
-	{
-		id: "principles",
-		label: "Part III — Designing for Lower Context Cost",
-		chapters: [
-			{
-				num: 8,
-				title: "Boundary Principles: Hiding Context, Not Code",
-				description:
-					"Boundary principles are context operators on depth: semantic contracts that let readers stop without loading implementation details behind them.",
-				status: "published",
-				href: "/research/cmp/principles/boundary-principles/",
-			},
-			{
-				num: 9,
-				title: "Locality Principles: Designing Against Omission",
-				description:
-					"Locality makes modification closure reachable from every legitimate entry point. This chapter reframes DRY, SRP, and cohesion as design against omission — for humans and agents.",
-				status: "published",
-				href: "/research/cmp/principles/locality-principles/",
-			},
-			{
-				num: 10,
-				title: "Architecture as Context Routing",
-				description:
-					"Architecture is a routing map for context acquisition. This chapter explains how layers, bounded contexts, framework conventions, and system boundaries make decision placement predictable.",
-				status: "published",
-				href: "/research/cmp/principles/architecture-as-context-routing/",
-			},
-			{
-				num: 11,
-				title: "Testing as Boundary Enforcement",
-				description:
-					"Testing is CMP's primary runtime Check operator. This chapter explains why tests must guard boundary contracts rather than implementations, why executable checks make delegating the how layer safe in the AI coding era, and how to break the self-confirming test loop.",
-				status: "published",
-				href: "/research/cmp/principles/testability-as-context-cost/",
-			},
-			{
-				num: 12,
-				title: "Programming Languages Are Boundary Infrastructure",
-				description:
-					"A programming language is not just syntax for a machine — it is the base layer of boundary infrastructure. This chapter maps types, modules, ownership, and effect systems to boundary mechanisms, compares language trade-offs under CMP, and explains why AI-assisted development shifts the balance toward more expressive languages.",
-				status: "published",
-				href: "/research/cmp/principles/programming-languages-as-boundary-infrastructure/",
-			},
-		],
-	},
-	{
-		id: "economics",
-		label: "Part IV — Practice: Design in the Agent Era",
-		chapters: [
-			{
-				num: 13,
-				title: "Over-Engineering, YAGNI, and Bad Context Bets",
-				description:
-					"Over-engineering is not \"too much design\" - it is paying present context cost for future savings that do not arrive, arrive along the wrong axis, or would have been cheaper to defer. YAGNI and careless deferral are the opposite failure: refusing to bet when the future modification is reasonably foreseeable. This chapter frames both as wrong bets on expected context cost.",
-				status: "published",
-				href: "/research/cmp/practice/over-engineering-yagni-and-bad-context-bets/",
-			},
-			{
-				num: 14,
-				title: "How Cheap Code Rewrites Design Bets",
-				description:
-					"When agents make code cheap to produce, the cost-benefit math behind every design decision changes. This chapter explains what actually got cheap, what stayed expensive, and why practices that once looked like over-engineering can flip to positive ROI — and closes with testable predictions for the agent era.",
-				status: "published",
-				href: "/research/cmp/practice/how-cheap-code-rewrites-design-bets/",
-			},
-			{
-				num: 15,
-				title: "Clean Architecture Revisited: From Overhead to Leverage",
-				description:
-					"Clean Architecture, Hexagonal, and Ports & Adapters were long dismissed as ceremony for most teams. In agentic engineering, their boundaries become high-leverage context routing: stable seams, explicit dependencies, and use-case isolation that make agents land changes in the right place. This chapter treats Clean Architecture as a concrete case study of agent-shifted ROI.",
-				status: "published",
-				href: "/research/cmp/practice/clean-architecture-revisited-from-overhead-to-leverage/",
-			},
-			{
-				num: 16,
-				title: "Applying CMP to Legacy Codebases",
-				description:
-					"Most real engineering happens in tangled brownfield repositories, not clean greenfield apps. This chapter shows how to apply CMP incrementally along active modification streams: mapping routes before moving code, grading boundary trust, locking hot seams with ratchets, carving policy on the hot path, and running touched-slice local GC on stale docs.",
-				status: "published",
-				href: "/research/cmp/practice/applying-cmp-to-legacy-codebases/",
-			},
-			{
-				num: 17,
-				title: "Post-Task Design Reflection",
-				description:
-					"Solving the reliability problem of AI programming through context routing. This chapter explains why agents can erode codebases, how post-task reflection turns each modification into locality repair, boundary guards, and ownership signals, and how the same trace exposes architectural drift.",
-				status: "published",
-				href: "/research/cmp/practice/post-task-design-reflection/",
-			},
-			{
-				num: 18,
-				title: "How to Design a CMP-aware Coding Agent",
-				description:
-					"Embeds CMP directly into a coding agent's workflow through two mechanisms: a pre-task planner that maps depth, breadth, and modification closure before touching code, and a post-task reflection loop that repairs boundaries and locality after each change. The aim is an agent that reasons about design in terms of boundary, locality, and context cost — actively maintaining and tightening architectural seams so the codebases AI maintains stay cleaner than the ones humans maintain.",
-				status: "planned",
-			},
-		],
-	},
-	{
-		id: "agents",
-		label: "Part V — Open Frontiers",
-		chapters: [
-			{
-				num: 19,
-				title: "Can Context Cost Be Measured?",
-				description:
-					"Context cost may not be directly measurable, but its traces can be observed: retrieved files, failed localization, missed edits, patch breadth, test failures, review corrections, and static structure. What would a credible, comparable metric look like?",
-				status: "planned",
-			},
-			{
-				num: 20,
-				title: "What Will Software Engineering Become?",
-				description:
-					"When agents become routine participants in software work, the question extends beyond codebase structure. Deployment, infrastructure, reliability, performance, operations, security, observability, and product iteration all become part of the agent-era engineering system. This chapter asks what software engineering becomes when the whole lifecycle—not just the codebase—must be redesigned around human judgment, machine execution, and continuous feedback.",
-				status: "planned",
-			},
-		],
-	},
-];
+let num = 0;
+const sections = CMP_PART_ORDER.map((partId) => ({
+	id: partId,
+	label: cmpPartLabel(partId, "en"),
+	chapters: published
+		.filter((e) => e.data.part === partId)
+		.map((e) => ({
+			num: ++num,
+			title: e.data.title,
+			description: e.data.description,
+			href: cmpEntryPath(e),
+		})),
+})).filter((s) => s.chapters.length > 0);
 ---
 
 <BaseLayout
@@ -252,14 +72,16 @@ const parts: RoadmapPart[] = [
 			<p class="lead">Correct modification requires sufficient context.</p>
 			<p class="lead">Good design makes that context cheaper to acquire.</p>
 			<p class="series-intro">
-				This series examines software design through Context Cost: the cost of acquiring sufficient
-				context for correct modification. The Context Minimization Principle (CMP) is its core
-				principle. Depth, Breadth, and Context Transformation are its analytical tools; boundaries,
-				locality, architecture, testing, and language mechanisms are its applications.
+				Coding agents made writing code cheap, yet review bottlenecks, silent regressions, and
+				accelerating codebase decay all trace back to the same constraint: the cost of acquiring
+				sufficient context for a correct modification. This series builds a unified design lens around
+				that cost, from Depth, Breadth, and Context Transformations to classic principles, AI-era
+				repricing, legacy codebases, and post-task design reflection.
 			</p>
 			<p class="series-intro">
-				The design objective is to make required context cheaper to acquire. More explicit types,
-				tests, or documentation can serve that objective even when an agent reads more tokens.
+				Minimizing context cost is not about minimizing tokens. Explicit types, standing contract
+				tests, clear boundaries, and thin routing maps often add text while making required context
+				far cheaper and more reliable to acquire.
 			</p>
 			<p class="series-intro"><strong>The core principle — CMP</strong></p>
 			<blockquote class="intro">
@@ -268,43 +90,21 @@ const parts: RoadmapPart[] = [
 		</header>
 
 		<section class="definition">
-			<h2>What CMP contributes</h2>
-			<p>CMP proposes a common evaluation criterion: use it to explain, compare, and sometimes reject familiar design choices for the modifications at hand.</p>
+			<h2>Start with the thesis</h2>
+			<p>Why stronger models and harnesses are not enough on their own, what CMP adds beyond classic design principles, and how framing design around context acquisition changes real engineering decisions.</p>
 			<p><a href="/research/cmp/start/core-thesis-and-contributions/">Context-Cost-Driven Software Design →</a></p>
 		</section>
 
 		<nav class="roadmap" aria-label="CMP book roadmap">
-			<section class="roadmap-section">
-				<h2>Start here</h2>
-				<ol class="chapter-list" start={manifesto.num}>
-					<li class="chapter">
-						<div class="chapter-heading">
-							{manifesto.status === "published" && manifesto.href ? (
-								<a href={manifesto.href}>{manifesto.title}</a>
-							) : (
-								<span>{manifesto.title}</span>
-							)}
-							{manifesto.status === "planned" && <small class="status">Planned</small>}
-						</div>
-						<p>{manifesto.description}</p>
-					</li>
-				</ol>
-			</section>
-
 			{
-				parts.map((part) => (
+				sections.map((section) => (
 					<section class="roadmap-section">
-						<h2>{part.label}</h2>
-						<ol class="chapter-list" start={part.chapters[0]?.num}>
-							{part.chapters.map((chapter) => (
+						<h2>{section.label}</h2>
+						<ol class="chapter-list" start={section.chapters[0]?.num}>
+							{section.chapters.map((chapter) => (
 								<li class="chapter">
 									<div class="chapter-heading">
-										{chapter.status === "published" && chapter.href ? (
-											<a href={chapter.href}>{chapter.title}</a>
-										) : (
-											<span>{chapter.title}</span>
-										)}
-										{chapter.status === "planned" && <small class="status">Planned</small>}
+										<a href={chapter.href}>{chapter.title}</a>
 									</div>
 									<p>{chapter.description}</p>
 								</li>

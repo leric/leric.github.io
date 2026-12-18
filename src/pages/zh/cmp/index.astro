@@ -45,39 +45,9 @@ const sections = CMP_PART_ORDER.map((partId) => ({
 			num: ++num,
 			title: e.data.title,
 			description: e.data.description,
-			href: cmpEntryPath(e) as string | undefined,
-			planned: false,
+			href: cmpEntryPath(e),
 		})),
 })).filter((s) => s.chapters.length > 0);
-
-const plannedPractice = [
-	{
-		title: '如何设计一个懂 CMP 的编程智能体',
-		description:
-			'把 CMP 直接嵌入编程智能体的工作流：动手之前，用任务前规划梳理深度、广度和修改闭包；改完之后，用任务后反思修补边界与局部性。目标是让智能体用边界、局部性和上下文成本来思考设计，主动维护和收紧架构接缝，让 AI 维护的代码库比人维护的更干净。',
-	},
-];
-const plannedFrontiers = [
-	{
-		title: '上下文成本能被度量吗？',
-		description:
-			'上下文成本也许无法直接测量，但它会留下痕迹：被检索的文件、定位失败、漏改的地方、补丁的范围、测试失败、评审中的纠正，以及代码的静态结构。一个可信、可比较的指标应该是什么样子？',
-	},
-	{
-		title: '软件工程会变成什么样？',
-		description:
-			'当智能体成为软件工作的日常参与者，问题就不只是代码库的结构了。部署、基础设施、可靠性、性能、运维、安全、可观测性和产品迭代，都会成为智能体时代工程体系的一部分。如果整个生命周期，而不仅仅是代码库，都要围绕人的判断、机器的执行和持续反馈重新设计，软件工程会变成什么？',
-	},
-];
-
-const practice = sections.find((s) => s.label === cmpPartLabel('practice', 'zh'));
-for (const p of plannedPractice) {
-	practice?.chapters.push({ num: ++num, ...p, href: undefined, planned: true });
-}
-sections.push({
-	label: '第五部分 · 开放问题',
-	chapters: plannedFrontiers.map((p) => ({ num: ++num, ...p, href: undefined, planned: true })),
-});
 ---
 
 <BaseLayout
@@ -100,11 +70,10 @@ sections.push({
 			<p class="lead">要改对，就得有足够的上下文。</p>
 			<p class="lead">好的设计，让这些上下文更容易拿到。</p>
 			<p class="series-intro">
-				本系列以 Context-Cost-Driven Software Design 为整体视角，通过获取正确修改所需充分上下文的成本来分析软件设计。
-				上下文最小化原则（CMP）是核心原则；深度、广度和上下文变换是分析工具；边界、局部性、架构、测试和语言机制是具体应用。
+				编程智能体让写代码变得廉价，但评审瓶颈、静默回归和加速的代码库腐化，根源都指向同一个约束：获取完成正确修改所需上下文的成本。本系列围绕这一成本建立统一的设计框架，从深度、广度与上下文变换出发，重读经典工程原则，并给出 AI 时代在绿地与遗留代码库中的设计重定价与任务后反思闭环。
 			</p>
 			<p class="series-intro">
-				设计的目标是让所需上下文更容易获取。更多显式的类型、测试或文档都可能服务于这个目标，即便智能体因此阅读了更多 Token。
+				降低上下文成本不是减少 Token。更显式的类型、驻留边界的契约测试、清晰的边界和薄路由地图往往会增加文本，却让必要上下文更容易、也更可靠地被获取。
 			</p>
 			<p class="series-intro"><strong>核心原则：CMP</strong></p>
 			<blockquote class="intro">
@@ -116,8 +85,8 @@ sections.push({
 		</header>
 
 		<section class="definition">
-			<h2>CMP 的贡献</h2>
-			<p>CMP 提出一个共同的评价标准：针对现实的修改需求，解释、比较，并在必要时否定熟悉的设计选择。</p>
+			<h2>从核心主张开始</h2>
+			<p>为什么仅靠更强的模型与 Harness 还不够，CMP 在经典软件设计原则之上增加了什么，以及以“上下文获取”为视角如何改变真实的工程决策。</p>
 			<p><a href="/zh/research/cmp/start/core-thesis-and-contributions/">上下文成本驱动的软件设计 →</a></p>
 		</section>
 
@@ -130,12 +99,7 @@ sections.push({
 							{section.chapters.map((chapter) => (
 								<li class="chapter">
 									<div class="chapter-heading">
-										{chapter.href ? (
-											<a href={chapter.href}>{chapter.title}</a>
-										) : (
-											<span>{chapter.title}</span>
-										)}
-										{chapter.planned && <small class="status">计划中</small>}
+										<a href={chapter.href}>{chapter.title}</a>
 									</div>
 									<p>{chapter.description}</p>
 								</li>

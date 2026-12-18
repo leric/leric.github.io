@@ -38,9 +38,9 @@ export const CMP_SOURCE_REPO = 'https://github.com/leric/leric.github.io';
 
 /** Fixed, citable CMP preprint edition */
 export const CMP_PUBLICATION = {
-	version: 'v1.0.1',
-	doi: '10.5281/zenodo.21331759',
-	url: 'https://doi.org/10.5281/zenodo.21331759',
+	version: 'v1.1.0',
+	doi: '10.5281/zenodo.25372013',
+	url: 'https://doi.org/10.5281/zenodo.25372013',
 } as const;
 
 /** Airic project site — switch to https://airic.dev when the dedicated site launches */

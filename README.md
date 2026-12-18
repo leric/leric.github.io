@@ -1,7 +1,7 @@
 # Context Cost
 
 [![Site](https://img.shields.io/badge/site-www.contextcost.dev-2563eb)](https://www.contextcost.dev)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21331759.svg)](https://doi.org/10.5281/zenodo.21331759)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372013.svg)](https://doi.org/10.5281/zenodo.25372013)
 
 Source repository for **[Context Cost](https://www.contextcost.dev)** — essays on software design, context cost, and AI-assisted engineering, plus the online book [**CMP — Context-Cost-Driven Software Design**](https://www.contextcost.dev/cmp/).
 
@@ -38,4 +38,4 @@ Topics include software architecture, domain-driven design, AI coding agents, co
 
 ## Citation
 
-The citable CMP preprint is archived on Zenodo: [10.5281/zenodo.21331759](https://doi.org/10.5281/zenodo.21331759). See [CITATION.cff](./CITATION.cff) for machine-readable metadata.
+The citable CMP preprint is archived on Zenodo: [10.5281/zenodo.25372013](https://doi.org/10.5281/zenodo.25372013). See [CITATION.cff](./CITATION.cff) for machine-readable metadata.
