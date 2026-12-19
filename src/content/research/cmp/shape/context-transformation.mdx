@@ -24,7 +24,7 @@ This article brings those shapes together and asks the practical design question
 <figure>
   <img
     src={depthBreadth.src}
-    alt="Diagram: Depth and Breadth in CMP — static structure vs modification scenario, and how design moves reshape context"
+    alt="Diagram: Depth and Breadth in CMP (static structure vs modification scenario, and how design moves reshape context)"
     width={depthBreadth.width}
     height={depthBreadth.height}
     loading="lazy"
@@ -39,7 +39,7 @@ In practice, the two costs are interleaved: reading one artifact often surfaces 
 
 ## Design Reshapes Context: Reduce, Relocate, Index, Check
 
-Design rarely makes context disappear. More often it transforms context — the same information takes a different shape, lives in a different place, or surfaces through a different path. A decision that was once duplicated across several places may be collapsed into one named abstraction. A complex implementation detail may be moved behind a boundary. A scattered set of related artifacts may remain distributed, but become discoverable through an explicit path. A previously implicit assumption may be recorded in a test, type, schema, or protocol and become checkable. In each case, the system may not contain less total information. What changes is the shape of context acquisition.
+Design rarely makes context disappear. More often it transforms context: the same information takes a different shape, lives in a different place, or surfaces through a different path. A decision that was once duplicated across several places may be collapsed into one named abstraction. A complex implementation detail may be moved behind a boundary. A scattered set of related artifacts may remain distributed, but become discoverable through an explicit path. A previously implicit assumption may be recorded in a test, type, schema, or protocol and become checkable. In each case, the system may not contain less total information. What changes is the shape of context acquisition.
 
 This is CMP applied to a single design move. CMP asks whether one design is better than another by checking whether the sufficient context for correct modification is cheaper to acquire. Asked of an individual move rather than a whole design, the same principle gives a single test.
 
@@ -62,7 +62,7 @@ These trade-offs are why vague labels rarely settle design disagreements. The sa
 
 CMP reframes the disagreement in a more useful form: for the realistic modifications this system must support, what context cost does this move add, and what context cost does it reduce, relocate, index, or check? That question does not make judgment automatic, but it makes the hidden ledger visible. A design move stops being "good" or "bad" in the abstract and becomes a trade against an expected modification stream.
 
-One asymmetry is worth naming. Depth and breadth do not deserve equal weight when their costs are compared, because they fail differently — depth fails visibly during the work, breadth fails silently after the work is shipped. A slow change can still be correct; an incomplete change cannot. For that reason it is often reasonable to pay some visible depth to control real breadth: a boundary, registry, type, or test may add surface cost, but the cost is justified when it prevents a closure member from being missed. The bias is not absolute — paying depth for imaginary breadth is over-engineering — but when the closure is real, breadth tends to deserve the heavier vote.
+One asymmetry is worth naming. Depth and breadth do not deserve equal weight when their costs are compared, because they fail differently: depth fails visibly during the work, while breadth fails silently after the work is shipped. A slow change can still be correct; an incomplete change cannot. For that reason it is often reasonable to pay some visible depth to control real breadth: a boundary, registry, type, or test may add surface cost, but the cost is justified when it prevents a closure member from being missed. The bias is not absolute (paying depth for imaginary breadth is over-engineering), but when the closure is real, breadth tends to deserve the heavier vote.
 
 ## Revisiting the Discount Rule: All Four Transformations in Practice
 

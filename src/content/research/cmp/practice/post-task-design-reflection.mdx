@@ -19,7 +19,7 @@ As coding agents move from demos into daily production work, one fear keeps retu
 
 Recent evidence gives a qualified yes. A [2026 large-scale study](https://arxiv.org/abs/2603.28592) tracked 302.6k verified AI-authored commits across 6,299 GitHub repositories covering Copilot, Claude, Cursor, Gemini, and Devin. Between 7.5% and 14.8% of each assistant's commits introduced at least one detectable issue, and 22.7% of tracked AI-introduced issues still survived at the latest repository revision (more than 100,000 of them). Each individual patch looked plausible and closed a ticket; the damage came from accumulation.
 
-[DORA's 2025 report](https://dora.dev/research/2025/dora-report/) frames the underlying dynamic accurately: AI amplifies the surrounding engineering system. Industry writing diagnoses this under several labels — [context reliability](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [workflow trajectories](https://arxiv.org/abs/2604.02547), [codebase awareness](https://arxiv.org/abs/2607.09510), [review overload](https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews), and ["vibe architecting"](https://arxiv.org/abs/2604.04990). Across this series, CMP connects them through one root cause: **context routing.** When a codebase lacks clear locality, trustworthy boundaries, and explicit ownership, faster agents simply push more code through weak paths.
+[DORA's 2025 report](https://dora.dev/research/2025/dora-report/) frames the underlying dynamic accurately: AI amplifies the surrounding engineering system. Industry writing diagnoses this under several labels: [context reliability](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [workflow trajectories](https://arxiv.org/abs/2604.02547), [codebase awareness](https://arxiv.org/abs/2607.09510), [review overload](https://newsletter.pragmaticengineer.com/p/what-is-happening-with-code-reviews), and ["vibe architecting"](https://arxiv.org/abs/2604.04990). Across this series, CMP connects them through one root cause: **context routing.** When a codebase lacks clear locality, trustworthy boundaries, and explicit ownership, faster agents simply push more code through weak paths.
 
 In [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/), we named the two opposite ways routing fails: **Corrosion** (bypassing a valid route, repaired by restoring the design) and **Drift** (following every rule while the design itself grows increasingly misaligned with real modifications, repaired by changing the design).
 
@@ -47,29 +47,29 @@ Post-task design reflection stays compact by turning the live trace into a four-
 ### 3.1. Missing Path *(Fidelity: Locality)*
 Did the agent take avoidable detours to locate context that already existed (a canonical helper, sibling file, test suite, or config mapping)?
 
-- **Response — Locality Repair:** add the smallest durable routing signal so the next reader reaches the destination directly (a registry entry, clearer naming, a contract test, better placement, or a concise pointer at the entry point).
+- **Response (Locality Repair):** add the smallest durable routing signal so the next reader reaches the destination directly (a registry entry, clearer naming, a contract test, better placement, or a concise pointer at the entry point).
 
 ### 3.2. Unauthorized Shortcut *(Fidelity: Boundary)*
 Did the patch work locally by crossing a boundary the architecture meant to protect (reaching into another module's internals, parking domain policy in a controller, or importing persistence types into the core)?
 
-- **Response — Boundary Guard:** route the change back through the intended contract and strengthen its visibility (clarify the port, add a dependency lint or contract test, or move the logic to the proper owner).
+- **Response (Boundary Guard):** route the change back through the intended contract and strengthen its visibility (clarify the port, add a dependency lint or contract test, or move the logic to the proper owner).
 
 ### 3.3. Unowned Capability *(Fidelity: Placement)*
 Did the task require a cross-cutting rule, conversion, or integration point with no clear architectural home?
 
-- **Response — Detect and Report:** do not let the agent quietly invent a new architectural owner inside a feature patch. Flag the gap and escalate the placement decision to a human.
+- **Response (Detect and Report):** do not let the agent quietly invent a new architectural owner inside a feature patch. Flag the gap and escalate the placement decision to a human.
 
 ### 3.4. Costly Compliance *(Fit: Drift)*
 Nothing was violated, yet obeying the design was itself the expensive part: a published contract had to change for one routine feature, a modification closure repeatedly spanned several architectural units, or a boundary had to be read through or worked around awkwardly just to stay compliant.
 
-- **Response — Report With History, Do Not Conclude:** record what compliance cost in this task, attach any prior observations logged against the same boundary, and frame an open domain question for the human owner (for instance: *is Buy Now, Pay Later a payment-provider detail, or a distinct payment concept?*). Never let a single-task reflection redesign the architecture on its own.
+- **Response (Report With History, Do Not Conclude):** record what compliance cost in this task, attach any prior observations logged against the same boundary, and frame an open domain question for the human owner (for instance: *is Buy Now, Pay Later a payment-provider detail, or a distinct payment concept?*). Never let a single-task reflection redesign the architecture on its own.
 
 ## 4. What Reflection Looks Like in Practice
 
 To keep this concrete, here is what a 60-second reflection output looks like at the end of a feature adding <abbr title="Buy Now, Pay Later">BNPL</abbr> checkout support:
 
 ```markdown
-### Post-Task Reflection — Add BNPL Checkout Support
+### Post-Task Reflection: Add BNPL Checkout Support
 - [Missing Path] (how-level -> Locality Repair)
   Trace: Opened 4 billing files before discovering `tax/exemptions.ts` also switches on `paymentMethod`.
   Fix: Added `paymentMethod` exhaustive check in `tax/exemptions.ts` so the compiler flags new methods.
@@ -90,7 +90,7 @@ Now look at what happens when that observation sits alongside two earlier notes 
 - 2026-12-18 | Costly Compliance | BNPL added 3 optional fields across 2 unrelated adapters -> ESCALATED (3rd friction event)
 ```
 
-One expensive PR can be noise. Three clustered entries on the same seam make architectural drift unmistakable — without any human having to remember what happened in September.
+One expensive PR can be noise. Three clustered entries on the same seam make architectural drift unmistakable, without any human having to remember what happened in September.
 
 ## 5. Telling Corrosion From Drift
 
@@ -122,7 +122,7 @@ One reference implementation of this workflow is the `cs-reflect` skill in [csta
 A reflection habit that feels effortless for a solo engineer can easily collapse on a twenty-person team if implemented naively. Five practical guardrails keep the loop lightweight and high-signal in production:
 
 1. **Trigger on signal, not on every micro-task.** Running reflection after a two-line typo fix or trivial CSS tweak creates alert fatigue and LLM busywork. Trigger it on high-signal changes: tasks touching multiple modules, modifying a boundary or contract, hitting repeated agent retry loops, or landing a non-trivial feature PR.
-2. **Keep feature PRs clean and prevent comment spam.** Silently folding `Locality Repairs` into a feature diff widens what human reviewers must inspect, and careless "helpful comments" rot quickly. Keep structural repairs in a separate commit (or defer them cleanly to a follow-up task), and prefer mechanical signals (exhaustive types, registries, contract tests, dependency lints) over prose pointers — retiring prose once code enforces the rule (echoing the Touched-Slice Local GC discipline in [Applying CMP to Legacy Codebases](/research/cmp/practice/applying-cmp-to-legacy-codebases/)).
+2. **Keep feature PRs clean and prevent comment spam.** Silently folding `Locality Repairs` into a feature diff widens what human reviewers must inspect, and careless "helpful comments" rot quickly. Keep structural repairs in a separate commit (or defer them cleanly to a follow-up task), and prefer mechanical signals (exhaustive types, registries, contract tests, dependency lints) over prose pointers, retiring prose once code enforces the rule (echoing the Touched-Slice Local GC discipline in [Applying CMP to Legacy Codebases](/research/cmp/practice/applying-cmp-to-legacy-codebases/)).
 3. **Shard boundary history on multi-engineer teams.** A single repo-wide append-only file (like `.cstack/boundary-history.md`) works smoothly for a solo engineer or small team, yet becomes a merge-conflict magnet when twenty engineers ship daily. Larger teams should shard history per module or boundary (for example, `docs/boundaries/<name>.md`) or emit structured reflection notes in PR descriptions and aggregate them automatically in CI.
 4. **Account for both sides of the self-grading blind spot.** Same-session reflection excels at surfacing *conscious routing friction* (detours the agent took, boundaries it struggled against, declared rules it bypassed). On one side, it **cannot reliably catch silent unknown-unknown omissions**, where the agent never knew a sibling file or implicit invariant existed and tests stayed green; pair reflection with static exhaustiveness, standing contract tests, and human *what*-level review. On the other side, agents can also emit **false-positive friction** (blaming a codebase `Missing Path` for a sloppy grep query, inventing checklist findings when none exist, or losing early detours after mid-session context compaction). Require concrete trace citations, treat *"no friction observed"* as the normal default, and on long tasks append one-line friction notes to a temporary scratch log so context compaction does not erase early routing detours.
 5. **Close the loop with a real human triage cadence.** Escalations (`Unowned Capability` and recurring `Costly Compliance`) only prevent drift if someone acts on them. Surface immediate escalations in the PR summary, and review accumulated boundary histories on a lightweight recurring cadence (such as a 15-minute biweekly architecture triage) so boundary memory never turns into a write-only graveyard.
@@ -144,7 +144,7 @@ Codebase maintainability erodes one modification at a time, so the feedback loop
 
 Agentic engineering changes the unit of software design.
 
-Design used to be judged primarily by how well it helped human veterans hold a system in their heads. Now it must also be judged by how reliably it routes cold-start readers — human and agent alike — to the sufficient context for a correct modification, stops them at trustworthy boundaries, catches omissions mechanically, and leaves the codebase easier to modify after each change.
+Design used to be judged primarily by how well it helped human veterans hold a system in their heads. Now it must also be judged by how reliably it routes cold-start readers (human and agent alike) to the sufficient context for a correct modification, stops them at trustworthy boundaries, catches omissions mechanically, and leaves the codebase easier to modify after each change.
 
 Across this series, every design move came back to that single ledger:
 
@@ -153,4 +153,4 @@ Across this series, every design move came back to that single ledger:
 - **Boundaries, Locality, Architecture, Testing, and Programming Languages** turn that lens into enforceable structure.
 - **Context Bets, AI Repricing, Lean Clean Architecture, Legacy Incrementalism, and Post-Task Design Reflection** put it to work in real repositories.
 
-With coding agents turning the agent's own route into evidence, software design stops being an upfront diagram reviewed once a quarter. It becomes a continuous feedback loop — keeping human attention on *what* matters, defending *how* mechanically, and closing the trust gap one modification at a time.
+With coding agents turning the agent's own route into evidence, software design stops being an upfront diagram reviewed once a quarter. It becomes a continuous feedback loop: keeping human attention on *what* matters, defending *how* mechanically, and closing the trust gap one modification at a time.

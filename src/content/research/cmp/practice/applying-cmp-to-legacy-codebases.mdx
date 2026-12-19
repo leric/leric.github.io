@@ -23,7 +23,7 @@ Applying CMP to a legacy codebase follows the opposite discipline: **invest stri
 
 ## Step 1: Map Routes Before You Move Code
 
-When teams inherit a messy codebase, the instinctive first move is to reorganize directories or extract abstractions. In brownfield systems, moving code before you understand its hidden couplings is expensive and dangerous. The cheapest, safest first move is CMP's **Index** operator — not a search engine or vector-embedding pipeline, just plain-text routing maps and co-change pointers checked into the repository.
+When teams inherit a messy codebase, the instinctive first move is to reorganize directories or extract abstractions. In brownfield systems, moving code before you understand its hidden couplings is expensive and dangerous. The cheapest, safest first move is CMP's **Index** operator: not a search engine or vector-embedding pipeline, just plain-text routing maps and co-change pointers checked into the repository.
 
 ### Write a Thin Routing Map, Not a Code Mirror
 
@@ -38,9 +38,9 @@ Never copy function signatures or class trees into this file; code already holds
 ```markdown
 # Routing Map (Active Hotspots Only)
 - Checkout & Billing: `src/billing/checkout/`
-  - `DiscountPolicy` (`trusted` — pure module + unit suite + dependency lint)
-  - `PaymentGateway` (`verify` — contract tests exist; retry path still untested)
-  - `LegacyOrderModel` (`untrusted` — ORM `after_save` hooks trigger side-effect webhooks)
+  - `DiscountPolicy` (`trusted`: pure module + unit suite + dependency lint)
+  - `PaymentGateway` (`verify`: contract tests exist; retry path still untested)
+  - `LegacyOrderModel` (`untrusted`: ORM `after_save` hooks trigger side-effect webhooks)
 - Co-change pointer (`billingStatus` enum): `src/billing/status.ts`, `src/jobs/reconcile.ts`, `src/reports/revenue.sql`, `src/webhooks/stripe.ts`
 ```
 
@@ -75,13 +75,13 @@ A common reason teams abandon static types, linters, or dependency rules in lega
 CMP solves this with **ratchets**:
 
 - Freeze existing violations into an explicit baseline allowlist (or scope rules to new and extracted directories).
-- Enforce strict rules — Dependency Rule direction, strict type-checking, no `as any` or `@ts-ignore` escape hatches, banned cross-module table reads — on **every new file and every newly extracted policy module**.
+- Enforce strict rules (Dependency Rule direction, strict type-checking, no `as any` or `@ts-ignore` escape hatches, banned cross-module table reads) on **every new file and every newly extracted policy module**.
 
 A ratchet separates **past debt** from **future corrosion**. You never stall product shipping to clean up 2019 code, yet every newly carved seam stays clean from day one.
 
 ## Step 3: Carve Hot Policy Out Incrementally
 
-Only after a hotspot proves itself through repeated tasks — and sits behind a characterization check and a ratchet — do you spend effort restructuring it.
+Only after a hotspot proves itself through repeated tasks, and sits behind a characterization check and a ratchet, do you spend effort restructuring it.
 
 Rather than scheduling a speculative "Clean Architecture sprint," attach extraction directly to real feature work (**Strangler on the Hot Path**):
 
@@ -109,7 +109,7 @@ Knowledge belongs in the strongest mechanism that can carry it: types and lint c
 
 ## Cold-Starting Without a Declared Architecture
 
-One practical objection remains: *"What if our legacy repo has no declared architecture at all — no module boundaries, no architecture map, not even agreement on who owns what?"*
+One practical objection remains: *"What if our legacy repo has no declared architecture at all: no module boundaries, no architecture map, not even agreement on who owns what?"*
 
 You do not need an upfront architecture diagram to begin. Start with **observation before declaration**: for two to three weeks of ordinary tasks, capture only two friction signals whenever an engineer or agent finishes a change:
 
@@ -118,4 +118,4 @@ You do not need an upfront architecture diagram to begin. Start with **observati
 
 Within a few sprints, those raw traces cluster sharply around a handful of high-churn seams. Those clusters *are* your codebase's real modification stream, showing you exactly where to place your first routing map, ratchet, and extracted policy boundary.
 
-Turning that task-by-task trace into a lightweight, repeatable governance loop — without drowning a team in process — is the subject of the final chapter: [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
+Turning that task-by-task trace into a lightweight, repeatable governance loop, without drowning a team in process, is the subject of the final chapter: [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).

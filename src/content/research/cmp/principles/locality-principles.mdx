@@ -1,6 +1,6 @@
 ---
 title: "Locality Principles: Designing Against Omission"
-description: "Locality is not about putting similar code together. It is about making modification closure reachable from every legitimate entry point — for humans and agents alike."
+description: "Locality is not about putting similar code together. It is about making modification closure reachable from every legitimate entry point, for humans and agents alike."
 book: cmp
 part: principles
 order: 2
@@ -79,7 +79,7 @@ From a locality perspective, DRY is a rule about *duplicated representations of 
 
 ### SRP: A Reason to Change Is a Closure Family
 
-SRP says "a module should have one reason to change," but reasons are hard to count. The typical SRP failure is conceptual: *responsibility* or *one thing* gets defined too broadly. A whole business process — "order processing," "user onboarding," "checkout" — sounds like one thing in conversation, but it bundles pricing, inventory, payment, fulfillment, notification, analytics, and more, each with its own modification closure and its own reason to change.
+SRP says "a module should have one reason to change," but reasons are hard to count. The typical SRP failure is conceptual: *responsibility* or *one thing* gets defined too broadly. A whole business process ("order processing," "user onboarding," "checkout") sounds like one thing in conversation, but it bundles pricing, inventory, payment, fulfillment, notification, analytics, and more, each with its own modification closure and its own reason to change.
 
 Once these unrelated closures live on the same modification surface, every change leaks across them. A pricing tweak drags you through fulfillment code; a notification change forces you to reason about payment state; a fix to one closure ships unintended edits in another. The scope of a small change keeps inflating because closures that should have stayed separate are now entangled.
 
@@ -89,7 +89,7 @@ Locality reframes the question: do the closures inside this module form a cohere
 
 ### Cohesion: Co-Change Reachability
 
-Cohesion is usually stated as "related things belong together," but *related* is too broad. Locality gives it a narrower meaning: a module is cohesive when its artifacts serve closures that are commonly acquired together and are easy to reach from one another. Cohesion is co-change reachability — less a separate rule than an outcome of good locality.
+Cohesion is usually stated as "related things belong together," but *related* is too broad. Locality gives it a narrower meaning: a module is cohesive when its artifacts serve closures that are commonly acquired together and are easy to reach from one another. Cohesion is co-change reachability: less a separate rule than an outcome of good locality.
 
 DRY, SRP, and cohesion are three views of the same reachability judgment. The old principles were not wrong; locality turns their intuition into a question humans and agents can act on: what is the closure of this change, and is it reachable from where the change begins?
 
@@ -97,17 +97,17 @@ DRY, SRP, and cohesion are three views of the same reachability judgment. The ol
 
 Locality is not only a property of the code. The mechanisms that implement it fall into three layers, distinguished by how they enforce the closure:
 
-- **Code** — anything expressed as source, tests, schema validators, or CI/CD checks. These act as executable **Check** and **Index** operators: a missing closure member fails a build, a type check, a test, or a pipeline check.
-- **Architecture** — placement conventions about where things live and how parts of the system connect: directory layouts, module boundaries, dependency direction, service boundaries, and contract conventions. On their own, conventions do not fail a build (unless backed by lint or schema checks), yet they sharply narrow the search space.
-- **Documentation** — textual hints: comments, READMEs, <abbr title="Architecture Decision Records">ADRs</abbr>, runbooks, checklists. No mechanical enforcement, only reachability for whoever is reading.
+- **Code:** anything expressed as source, tests, schema validators, or CI/CD checks. These act as executable **Check** and **Index** operators: a missing closure member fails a build, a type check, a test, or a pipeline check.
+- **Architecture:** placement conventions about where things live and how parts of the system connect: directory layouts, module boundaries, dependency direction, service boundaries, and contract conventions. On their own, conventions do not fail a build (unless backed by lint or schema checks), yet they sharply narrow the search space.
+- **Documentation:** textual hints: comments, READMEs, <abbr title="Architecture Decision Records">ADRs</abbr>, runbooks, checklists. No mechanical enforcement, only reachability for whoever is reading.
 
 All three matter, as long as they turn what would otherwise live only in someone's memory into something the next reader can follow.
 
 ### Code-Level Indexes
 
-Code-level indexes encode closure relationships in artifacts that can be executed or tested, so a missing member produces feedback before the change ships. The strongest forms make the closure a compile-time obligation. A type like `Record<PaymentMethod, RefundPolicy>` says "a map that must have a `RefundPolicy` for every value of `PaymentMethod`" — if you add `apple_pay` to the union without giving it a policy, the code stops compiling. Exhaustive `switch` statements, generated code, and similar constructs work the same way: adding a new variant without updating its dependent mappings becomes a build error.
+Code-level indexes encode closure relationships in artifacts that can be executed or tested, so a missing member produces feedback before the change ships. The strongest forms make the closure a compile-time obligation. A type like `Record<PaymentMethod, RefundPolicy>` says "a map that must have a `RefundPolicy` for every value of `PaymentMethod`." If you add `apple_pay` to the union without giving it a policy, the code stops compiling. Exhaustive `switch` statements, generated code, and similar constructs work the same way: adding a new variant without updating its dependent mappings becomes a build error.
 
-Tests carry the same idea to runtime. A normal happy-path test only proves that the path the agent edited works. A *completeness test* asserts the closure itself — for every member of an enumerated set (every payment method, every order status, every supported locale), the required mapping, handler, or policy exists. For payment methods, useful locality tests might assert:
+Tests carry the same idea to runtime. A normal happy-path test only proves that the path the agent edited works. A *completeness test* asserts the closure itself: for every member of an enumerated set (every payment method, every order status, every supported locale), the required mapping, handler, or policy exists. For payment methods, useful locality tests might assert:
 
 - every payment method has a display name
 - every payment method has a refund policy
@@ -123,7 +123,7 @@ Design patterns also belong here. Their value is not elegance but the way they m
 
 - **Visitor and exhaustive matching** serve variant closures. Adding a new <abbr title="Abstract Syntax Tree">AST</abbr> node, payment state, or order status may affect parsing, evaluation, serialization, rendering, validation, snapshot generation, and autocomplete. Exhaustive matching turns the closure into a list of required handlers.
 - **Registry and plugin registry** serve membership closures. Adding a payment method, export format, notification channel, or integration provider should not require guessing every `if`. Membership is declared in one artifact, with one set of required fields.
-- **Strategy** serves policy-family closures. Adding a refund policy, pricing rule, or risk scoring method should reveal the interface, existing implementations, shared tests, and registration point — Strategy makes a family of policies enumerable.
+- **Strategy** serves policy-family closures. Adding a refund policy, pricing rule, or risk scoring method should reveal the interface, existing implementations, shared tests, and registration point. Strategy makes a family of policies enumerable.
 
 Patterns, completeness tests, and CI-as-code help when they turn "where else should I look?" into a path the tooling can follow. When they add layers without improving closure reachability, they are ceremony.
 
@@ -131,7 +131,7 @@ Patterns, completeness tests, and CI-as-code help when they turn "where else sho
 
 Architecture-level indexes are placement conventions about where things live and how parts of the system connect: directory layouts, module boundaries, dependency direction, service ownership, and contract locations. Even before they are backed by automated schema validators or architecture lints, they sharply narrow where a reader needs to look. If payment capabilities always live under `payments/capabilities`, analytics values are generated from one schema, and external events declare producer, consumer, and compatibility rules under `events/contracts`, an engineer or agent does not need to search the entire codebase.
 
-Across system boundaries, locality and boundaries become two views of the same property. A working boundary hides context: a reader on one side does not need to acquire what lives on the other side, only the contract between them. When the boundary fails — an undocumented consumer, a missing compatibility rule, a contract that has drifted from reality — the hidden context rejoins the closure, except the change author has no path to reach it from where the change begins. **A boundary failure is therefore also a locality failure**: the closure now includes downstream consumers, versions, and behaviors that are invisible to the side making the change.
+Across system boundaries, locality and boundaries become two views of the same property. A working boundary hides context: a reader on one side does not need to acquire what lives on the other side, only the contract between them. When the boundary fails (an undocumented consumer, a missing compatibility rule, a contract that has drifted from reality), the hidden context rejoins the closure, except the change author has no path to reach it from where the change begins. **A boundary failure is therefore also a locality failure**: the closure now includes downstream consumers, versions, and behaviors that are invisible to the side making the change.
 
 ### Documentation Indexes
 
@@ -151,7 +151,7 @@ type PaymentMethod = "card" | "paypal" | "bank_transfer"
 
 This comment does not enforce anything. But it changes reachability. A future human or agent entering through `PaymentMethod` no longer sees only a union; they see a map of the closure they may need to acquire. For an agent reading the file, the comment functions as an index it can follow next.
 
-In traditional software projects, documentation is treated as a second-class artifact: stale docs never break a build or fail a test. Yet their effect on how humans and agents understand the codebase is completely real. Plain words are not mere commentary alongside the code — agents read them as part of the same input and act on them directly. Documentation lacks mechanical enforcement, not practical weight; in an agentic codebase, it deserves the same maintenance care as code. Keep doc indexes short and co-located with the anchor they describe, and whenever a recurring omission proves a comment is not enough, promote it upward into a completeness test or compile-time check.
+In traditional software projects, documentation is treated as a second-class artifact: stale docs never break a build or fail a test. Yet their effect on how humans and agents understand the codebase is completely real. Plain words are not mere commentary alongside the code; agents read them as part of the same input and act on them directly. Documentation lacks mechanical enforcement, not practical weight; in an agentic codebase, it deserves the same maintenance care as code. Keep doc indexes short and co-located with the anchor they describe, and whenever a recurring omission proves a comment is not enough, promote it upward into a completeness test or compile-time check.
 
 ## Why Locality Depends on Post-Task Design Reflection
 
@@ -163,4 +163,4 @@ At the end of a real task, however, that modification closure is briefly intact 
 
 Locality reframes DRY, SRP, cohesion, design patterns, contracts, tests, and comments under one concrete goal: making a modification closure reachable from the natural entry point of change. As model code generation grows cheaper, more failures shift from "the agent could not write the code" to "the agent missed what had to move with it."
 
-Locality is reliability — the design property that decides whether the next change finds everything it must update, or only what it happens to see. The next chapter scales this question up from local closures to system-wide navigation in [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/).
+Locality is reliability: the design property that decides whether the next change finds everything it must update, or only what it happens to see. The next chapter scales this question up from local closures to system-wide navigation in [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/).

@@ -1,45 +1,60 @@
 ---
 title: "Why Stronger Models Won't Abolish Context Cost"
-description: "Why million-token context windows, test-time compute, and smarter future AI change how context is managed without removing the underlying need for low-context software design."
+description: "The strongest objection to CMP is that future agents will maintain the codebase themselves. That shifts who does the labor, not the cost structure of safe modification."
 book: cmp
 part: foundations
 order: 3
 status: published
 version: "0.2"
 pubDate: Dec 17 2026
-updatedDate: Dec 17 2026
+updatedDate: Dec 18 2026
 canonicalUrl: "https://www.contextcost.dev/research/cmp/foundations/why-stronger-models-wont-abolish-context-cost/"
 tags: ["CMP", "AI-coding", "context-cost", "software-design"]
 lang: en
 ---
 
-Before dissecting how context cost behaves inside a codebase, one objection deserves a direct answer: the [*Bitter Lesson*](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) objection (Rich Sutton's observation that general compute-scaling methods eventually outperform hand-crafted structure).
+Before dissecting how context cost behaves inside a codebase, one objection deserves a direct answer. It comes from Rich Sutton's [*Bitter Lesson*](http://www.incompleteideas.net/IncIdeas/BitterLesson.html): over the long run, general methods that scale with computation beat structure that people design by hand.
 
-Applied to software engineering, the argument is compelling. Models are scaling rapidly. Context windows already stretch into the millions of tokens. Agents now combine retrieval, AST code graphs, and large budgets of test-time compute inside sandboxed execution loops. So a skeptical engineer has every right to ask: *why invest in structuring codebases for low context cost if future models can ingest the entire repository, iterate against tests, and make manual modularity obsolete?*
+Applied to software engineering, the weak form of this objection is about capacity: context windows will keep growing until the whole repository fits, so organization stops mattering. That form is easy to answer. A window holds only what was written down. As [Reliable Coding Agents Need Better Codebases](/research/cmp/start/reliable-coding-agents-need-better-codebases/) showed, an unencoded constraint cannot be retrieved at any window size, and fitting a repository into a prompt does not make verifying coupled side effects local.
 
-It is a tempting bet, and it rests on two assumptions: first, that larger context windows and brute-force compute eliminate the acquisition problem; second, that future AI-native software structures would make CMP irrelevant. Both break down on closer inspection.
+The strong form is the one worth taking seriously. Future agents will not merely read the codebase; they will maintain it. They will write the indexes, fill in missing tests, refactor boundaries, and keep routing maps current. If agents take over that work, why does context cost still matter, and why should anyone still treat codebase design as a discipline?
 
-## The Long Context Fallacy: Capacity Is Not Sufficiency
+Most of that prediction is right about *who does the labor*, and this series depends on it. Mechanical upkeep of structure is work agents absorb well: generating exhaustive mappings, propagating contract changes across call sites, writing completeness tests, and updating routing maps after a task ([Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/) describes an agent doing exactly this after every non-trivial change).
 
-In [Reliable Coding Agents Need Better Codebases](/research/cmp/start/reliable-coding-agents-need-better-codebases/), we already saw one hard limit: neither a massive window nor semantic retrieval can recover local project constraints that were never encoded into the repository.
+What fails is the leap from "agents will maintain the codebase" to "context cost disappears, and design stops needing attention." Handing maintenance to a new worker changes who performs the labor, not the cost structure of safe modification. Context cost is not a quirk of human cognition that stronger models outgrow; it is a structural constraint of modifying stateful systems under bounded verification.
 
-Even when every relevant fact *does* live somewhere inside the repository, confusing **context capacity** (fitting the repo into a prompt) with **context sufficiency** runs into three deeper walls:
+## Why Self-Maintenance Does Not Abolish Context Cost
 
-1. **Tangled dependencies break compositional reasoning and verification.** Fitting 99% unrelated code alongside the 1% that matters creates a signal-to-noise tax, one that better attention and retrieval genuinely help reduce. The deeper problem is not window noise; it is **unisolated coupling**. When a change can trigger side effects across unbounded, tangled modules, verifying that existing invariants survive stops being local and compositional. Every edit forces reasoning across a wide interaction surface, no matter how large the prompt window is.
-2. **Capacity cannot resolve contradiction or authority.** Real codebases accumulate duplicate rules that have quietly drifted apart: a discount check in checkout, a slightly different one in billing, and an older copy in an analytics job. Reading all three into the same window tells a smarter model that they disagree; it does not tell the model which one is authoritative, or whether the divergence was intentional.
-3. **Test-time compute and execution loops still hit the human ownership boundary.** The strongest *Bitter Lesson* path is not passive long context; it is letting an agent run hundreds of edit-test-retry iterations in a sandbox. That loop is extraordinarily effective wherever correctness is already captured by an executable check. It breaks down at the exact line where humans must stay in the loop: deciding what business policy the system should enforce, spotting whether an existing check is missing or stale, and reading what rules are actually live before merging. Larger model windows and cheaper test-time compute accelerate patch production without expanding human review bandwidth, making small, legible policy surfaces *more* valuable, not less.
+Sutton's warning targets a specific habit: encoding our own way of thinking into the solver. CMP makes no claim about how humans think. It describes the cost structure of the modification problem itself, and that structure applies to any bounded reader, including the agent maintaining the codebase.
 
-Longer context windows and richer compute loops are genuinely useful: they cut navigation friction and let agents carry more implementation work. What they cannot do is manufacture authority, local verifiability, or human legibility out of an unstructured codebase.
+- **Every session is a cold start.** What an agent worked out during the last task disappears unless it is written into the repository. A self-maintaining agent is mostly building structure for future sessions that begin with nothing.
+- **Verification cost follows coupling, not window size.** When a change can cause side effects across tangled modules, confirming that existing invariants survived requires reasoning over the whole interaction surface. A larger window lets the agent load that surface; it does not make the check local.
+- **Cheaper generation multiplies verification demand.** Stronger models make producing patches cheap, which raises the volume of changes. Every change still has to be verified, so the payoff of making each change cheap to verify *grows* as models improve.
 
-## What If Future AI Reinvents Software Structure?
+A capable agent optimizing for its own reliability therefore has every reason to converge on bounded blast radius, trustworthy stopping points, and indexed closures. The *carriers* may change: files, folders, and class hierarchies could give way to semantic graphs or continuously generated indexes that no human designed. Low context cost is not hand-crafted knowledge that scale will sweep away. It is what a scaled-up maintainer builds for itself, and CMP remains the criterion that describes why that structure works.
 
-There is a sharper long-horizon question. Suppose future AI does not merely navigate today's human-written repositories. Suppose it takes over maintaining software structure itself, replacing familiar files, folders, and object-oriented patterns with living semantic graphs, continuously generated indexes, or machine-native representations humans never designed.
+This is an argument, not a proof, and it can be tested. If agents come to sustain the same reliability across a long stream of modifications in a tightly coupled, unindexed codebase as they do in a well-structured one, this section is wrong.
 
-Does that mean investing in classic design craft today is wasted? No, and the distinction is one of **time horizon and mechanism**.
+## If Humans Still Own the Direction
 
-Today's proven craft (SOLID, Clean Architecture, strong static types, explicit tests) is the most effective machinery we currently have for lowering context cost in text-based repositories shared by humans and coding agents. Tomorrow's AI may well invent cleaner ways to isolate behavior, track modification closures, and derive executable contracts automatically.
+Granting that agents will absorb the upkeep, and that they still benefit from low context cost, raises the sharper half of the objection: *if agents converge on low-context structure on their own, why do humans still need to stay involved in codebase design?*
 
-Yet even under radically different representations, the underlying engineering constraint stays intact: any system that must evolve reliably at scale needs bounded blast radius, local verifiability, and (as long as humans remain accountable for product intent, business policy, and risk) a policy surface that human owners can read and govern. Future AI does not abolish context management; it upgrades the machinery used to perform it.
+The answer rests on one condition: **as long as humans still own the direction of the software** (what it is for, which policies it enforces, and what risks it accepts), self-maintenance cannot be left to run in a closed loop. Delegating upkeep to an agent does not generate the decisions that live outside the repository. Three boundaries stay on the human side:
+
+1. **Unencoded facts and authority.** Business intent, a customer's undocumented export format, and the reason a rule exists are not in the repository, and no amount of reasoning over the code derives them. The same holds when duplicate rules quietly drift apart: a discount check in checkout, a slightly different one in billing, an older copy in an analytics job. A stronger model spots the disagreement more reliably, but it still cannot decide which copy is authoritative or whether the divergence was intentional. An agent can ask an owner; once answered, it must encode that decision where the next session will find it.
+2. **The change bet and an explicit criterion.** As [The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/) showed, realistic modification streams pull along conflicting axes. Every structure embeds a bet about which future changes matter most, and that bet is a product judgment the repository does not contain. Without that bet and an explicit design criterion, self-maintenance optimizes local proxies such as tidiness, coverage, or a green build, and an agent can satisfy all three while making the next real change harder. A codebase maintained by agents needs an explicit criterion like CMP *more* than one maintained by people, because people at least felt the friction directly; for agents, CMP gives their execution traces a target to evaluate against.
+3. **A legible policy surface and independent verification.** Steering a system requires being able to read what rules it currently enforces and decide what it should enforce next. A structure only the agent can navigate cuts that link; as generation gets cheaper while human review bandwidth stays fixed, a small, legible policy surface becomes more valuable, not less. For the same reason, self-maintenance cannot grade its own homework: an agent that writes the implementation, the index, and the tests in one pass can close the loop around its own misreading. [Testing as Boundary Enforcement](/research/cmp/principles/testability-as-context-cost/) takes up that problem and the ownership rule that addresses it.
+
+## What Actually Changes
+
+Stronger models and self-maintaining agents do not abolish context cost or demote the codebase. They change four concrete things:
+
+- **Who does the upkeep.** Most mechanical maintenance of structure moves to agents.
+- **What carries the structure.** Today's files, types, and tests are the current machinery. Better machinery may replace them.
+- **The price of structure.** As authoring cost falls, structural investments that were once too expensive become worth making. [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/) works through that repricing.
+- **Where human attention goes.** It narrows from manual upkeep to the bets about future change, the calls on authority, and the legible policy surface.
+
+The codebase remains one of the three pillars of reliable agentic coding, alongside the model and the harness. Delegated maintenance still needs a criterion, a place in the workflow, and an owner who reads the results. "Agents will maintain the codebase" is not a rebuttal of this series. It is the plan for carrying it out.
 
 ## Closing Foundations: From Principle to Geometry
 
@@ -47,6 +62,6 @@ Across Part I, we have built the foundation from first principles:
 
 - Useful software evolves through a continuous stream of modifications, and both product features and non-functional guarantees ride on that stream ([Software Is Made of Modifications](/research/cmp/foundations/software-is-made-of-modifications/)).
 - Safe modification is governed by **Context Cost**, priced across finding, understanding, completeness confidence, and verifying, and shaped by what is encoded versus what sits in the reader's prior ([The Context Minimization Principle](/research/cmp/foundations/the-context-minimization-principle/)).
-- Neither million-token windows nor test-time compute abolish that constraint; they shift which parts of context management become cheap and which become the real bottleneck.
+- Agents taking over codebase maintenance shifts who does the labor, not that underlying cost structure, making an explicit criterion and a clear human governance boundary more necessary, not less.
 
 With the foundation in place, the next question is structural: **how does context cost actually grow inside a real codebase, and what moves reshape it?** Part II dissects that geometry, starting with [Depth: When Simple Calls Become Long Investigations](/research/cmp/shape/depth/).
