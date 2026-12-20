@@ -23,7 +23,7 @@ In the era of AI coding agents, that question is no longer academic. Teams are r
 
 - **Review cannot keep up.** Agents generate diffs far faster than humans can read them line by line, forcing teams into an unsustainable choice between bottlenecked hand-auditing and rubber-stamping code they barely understand.
 - **Trust breaks down.** Agent-written code is often *almost right*: it compiles, passes happy-path tests, and reads fluently, yet silently violates an unwritten invariant or misses a co-changing file. Teams stop trusting what merges, and gradually lose track of what policies their own codebase actually enforces.
-- **Codebases corrode faster.** Without a veteran engineer's tacit memory, agents take local shortcuts, bypass unclear boundaries, and duplicate capabilities they cannot find. Each locally plausible patch erodes the structure, making the next change slower, riskier, and harder to verify.
+- **Codebases corrode faster.** Without a veteran engineer's tacit memory, agents take local shortcuts, bypass unclear boundaries, and duplicate capabilities they cannot find. Worse, coding agents imitate existing code as authoritative precedent — a single merged shortcut does not stay isolated, because future agents copy it as a local template, compounding structural decay faster than teams can clean it up.
 
 These are not merely model limitations; they are what happens when context cost goes unmanaged inside a codebase.
 

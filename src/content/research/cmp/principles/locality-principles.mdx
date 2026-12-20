@@ -13,31 +13,21 @@ tags: ["CMP", "software-design", "locality", "breadth", "DRY", "SRP", "cohesion"
 lang: en
 ---
 
-## The Agent Did the Obvious Work
+## Locally Correct, Globally Incomplete
 
-An AI coding agent is asked to add Apple Pay as a new payment method.
+Return to the Apple Pay ticket from [Reliable Coding Agents Need Better Codebases](/research/cmp/start/reliable-coding-agents-need-better-codebases/), this time zoomed in on Breadth. An agent adds `"apple_pay"` to `PaymentMethod`, updates the checkout form, wires the processor, and adds a happy-path test. Everything compiles and CI is green.
 
-The task looks small. The codebase already has a `PaymentMethod` type. Checkout already renders a list of available methods. The payment processor already dispatches to different providers. The agent finds the obvious entry points, adds `"apple_pay"` to the union, updates the checkout form, wires the new method into the processor, and adds a happy-path test. The test suite passes. The patch looks clean, local, and reasonable.
+Now suppose the agent does what a careful agent should do: before opening the PR, it asks a human reviewer whether anything else needs to handle Apple Pay.
 
-The agent even does what a careful agent should do. Before finishing, it asks a reviewer whether anything else needs to handle Apple Pay.
+The reviewer thinks for a moment and remembers the admin order detail page. The agent adds a display label there too. It compiles, tests are green, and a human has signed off.
 
-The reviewer thinks for a moment and remembers the admin order detail page. The agent adds a display label there too. Now the patch looks even more complete. It compiles. Tests are green. A human has looked at it. It seems ready to merge.
+Yet a few days later, the omissions still surface — all inside a single codebase, without another service or organizational boundary to blame. Refunds take the wrong fallback path because the refund policy does not classify Apple Pay as a wallet payment. Settlement reports group it under `other`. Fraud scoring skips wallet risk rules. The i18n table lacks a display name. The test factory never generates `"apple_pay"`, leaving branches unexercised. The analytics schema rejects the new value as unknown.
 
-But the change is still incomplete.
-
-A few days later, the omissions start showing up. Refunds for Apple Pay orders go through the wrong fallback path because the refund policy does not classify Apple Pay as a wallet payment. Settlement reports group it under `other` because the reporting map has no entry for the new method. Fraud scoring does not apply the wallet-payment risk rules. The i18n table has no display name. The test factory never generates Apple Pay, so some paths were never exercised. The analytics event schema still rejects the new value as unknown.
-
-None of these failures require another service, another repository, or a complicated organizational boundary. They can all happen inside a single codebase. Every missing place is related to `PaymentMethod`, but the relationship is not necessarily recorded by a single explicit structure. The artifacts share a design decision: the system supports a new payment method.
-
-Every local edit the agent made may have been correct. It knew how to update a union, adjust UI, add a test, and wire a processor. The failure was that starting from the natural entry point, `PaymentMethod`, the agent did not reliably acquire the complete modification closure.
-
-Asking a human did not solve the problem either. The reviewer could not see the whole closure from memory. The reviewer could only add what came to mind: recently touched modules, obvious names, familiar ownership areas. The missing mappings, policies, factories, reports, and schemas were still hidden because the system had no path that exposed them.
+Every local edit the agent made was correct. The failure was that starting from the natural entry point, `PaymentMethod`, neither the agent nor the reviewer could reliably reach the rest of the modification closure. The reviewer could only recall what came to mind — recently touched modules, obvious names, familiar ownership areas — while the remaining mappings, policies, factories, reports, and schemas stayed hidden because nothing in the system exposed a path to them.
 
 "I cannot think of anything else" is not proof that the closure is complete.
 
-This is becoming a characteristic failure mode of agentic coding. The agent has enough context to produce a locally correct patch, but not enough context to make the whole modification correct. As models become better, this failure becomes more important, not less. Code generation gets cheaper; missing the context that should have been changed with the code becomes more expensive.
-
-Locality principles are about this failure. They are not primarily about physical proximity, elegant class names, or whether everything sits in one file. They ask whether, when a real change begins from any valid entry point, the system lets a human or an agent find every artifact that must be considered together.
+As models improve and code generation gets cheaper, this locally coherent, globally incomplete patch becomes the defining failure mode of agentic coding. Locality principles address it directly. They are not primarily about physical proximity, elegant class names, or putting everything in one file. They ask whether, when a real change begins from any valid entry point, the system lets a human or an agent reach every artifact that must be considered together.
 
 ## From Breadth to Locality
 
@@ -157,7 +147,9 @@ In traditional software projects, documentation is treated as a second-class art
 
 Locality problems are nearly invisible in a git diff. A closure that was hard to reach leaves no trace at the entry point; the diff records what was edited, not how the missing pieces were eventually found.
 
-At the end of a real task, however, that modification closure is briefly intact in the working context of the engineer or agent who just completed it. Alongside static dependency analysis and git co-change history, **post-task design reflection** is one of the cheapest ways to discover closures that no existing index has yet captured: before the session resets, ask which co-changing artifacts lacked a clear path from the task's natural entry points, and either co-locate them or add the smallest useful index (a comment, registry entry, completeness test, or contract). The full workflow, including how locality checks fit alongside boundary and ownership checks, is laid out in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
+Think of each modification closure as its own small **connected graph** — not a repo-wide web that every edit must traverse, just the compact subgraph tied to one decision. Every co-changing artifact is a node, and every index — from a compile-time exhaustive type or completeness test down to a brief semantic comment — is a traversable edge. In the Apple Pay example, those omissions did not appear all at once. Over months of ordinary feature work, one task added fraud scoring, another added settlement grouping, and a third added an analytics schema — each quietly attaching a new node that depended on `PaymentMethod` without wiring an edge back to it. By the time Apple Pay arrived, that local closure had fractured into disconnected islands; starting from `PaymentMethod`, the agent walked every reachable edge and stopped, blind to the isolated nodes it could never reach.
+
+At the end of a real task, however, that modification closure is briefly intact in the working context of the engineer or agent who just completed it. Alongside static dependency analysis and git co-change history, **post-task design reflection** is how you keep that subgraph connected across successive changes: whenever a task introduces a new consumer of `PaymentMethod` (or struggles to find an existing one), you wire the missing edge before the session resets — via a co-located file, an exhaustive mapping, a completeness test, or a short semantic comment. Even when an edge is only a semantic note rather than a mechanical check, it gives the next task a high-value lead, narrowing context acquisition from an open-ended repository search to a bounded walk over the relevant subgraph. The full workflow, including how locality checks fit alongside boundary and ownership checks, is laid out in [Post-Task Design Reflection](/research/cmp/practice/post-task-design-reflection/).
 
 ## Locality as Reliability
 
