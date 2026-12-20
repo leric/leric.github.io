@@ -1,6 +1,6 @@
 ---
 title: "Testing as Boundary Enforcement"
-description: "Testing is CMP's primary runtime Check operator. This chapter explains why tests must guard boundary contracts rather than implementations, why executable checks are what make delegating the how layer safe in the AI coding era, and how to break the self-confirming test loop."
+description: "Testing is CMP's primary runtime Check operator. This chapter explains why tests must guard boundary contracts rather than implementations, why executable checks make delegating the how layer safe in the AI coding era, and why boundary contracts belong to the human-owned what surface."
 book: cmp
 part: principles
 order: 4
@@ -55,25 +55,25 @@ Human code review does not scale to catch those failures line by line across age
 
 Without faithful runtime checks defending the *how* layer, delegating implementation to agents is not leverage. It is unverified risk.
 
-## Breaking the Self-Confirming Test Loop
+## Owning the Contract, Not Just the Coverage
 
-In agentic coding, writing tests is no longer slow. That changes the dominant failure mode from *missing tests* to **tautological (self-confirming) tests**.
+In agentic coding, writing tests is no longer slow. That shifts the real question from *how much coverage do we have?* to **what authority do these tests actually encode?**
 
-When the **same** agent writes an implementation patch and then generates unit tests for it in the same pass, those tests frequently describe what the code just did rather than what the boundary must guarantee. Even in test-first workflows, if the same agent invents both the test assumptions and the implementation from a partial view of the system, it can encode its own blind spots into a green suite, or worse, relax assertions and mock away real collaborators simply to turn a failing test green. Coverage climbs while boundary trustworthiness drops.
+Models and verification harnesses can make test coverage cheap, yet they cannot invent product intent. If a suite is generated purely by observing what an implementation already does, coverage climbs while the tests merely mirror the current code rather than anchoring what the boundary must guarantee.
 
-Preventing self-confirming tests is not a prompting trick. It is an architectural ownership rule: **boundary contract tests belong to the human-owned *what* surface, not the delegated *how*.**
+The durable answer is an architectural ownership rule: **boundary contracts and their behavioral expectations belong to the *what* surface, independent of any single implementation behind them.**
 
 That ownership split works across both stable and evolving boundaries:
 
-1. **Fixed standing contracts during implementation passes.** For high-value ports and shared seams (such as a payment gateway, persistence repository, or event publisher), a standing contract suite lives at the boundary rather than with any single implementation. An agent adding or rewriting an adapter must satisfy the existing suite untouched; quietly weakening a standing assertion to turn a build green is test-layer **Corrosion** (echoing [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/)).
-2. **Contract test diffs as the human review gate when requirements evolve.** Everyday product work frequently changes the boundary contract itself rather than merely swapping an implementation behind a frozen port. Decoupling ownership means authoring or reviewing behavioral contract changes independently of the implementation pass, so a human approves the new promise rather than letting the patch author invent its own passing standard.
+1. **Standing contract suites at shared seams.** For high-value ports and shared boundaries (such as a payment gateway, persistence repository, or event publisher), the contract suite lives at the boundary rather than with any single adapter. Any new or rewritten implementation behind that port must satisfy the standing contract as-is.
+2. **Behavioral contract diffs as the human review gate.** Everyday product work frequently changes the boundary promise itself rather than swapping an implementation behind a frozen port. Reviewing behavioral contract changes as part of the *what* surface keeps human judgment focused on whether the new promise matches intent, leaving the *how* of implementing and exercising it to agents and harnesses.
 
-Once ownership is decoupled, two assertion properties determine whether those checks actually protect the architecture:
+Once ownership is clear, two assertion properties determine whether those checks actually protect the architecture:
 
 - **Behavioral invariants over call-path mirroring.** Rather than asserting that internal helper A called helper B with mocked arguments, high-leverage checks verify invariants across realistic failure modes: repeated requests remain idempotent, invalid state transitions are rejected, timeouts surface typed failures instead of silent drops, and domain rules hold across wide input ranges.
 - **Dynamic and cross-boundary completeness checks on Breadth.** Tests do not guard Depth alone. As noted in [Locality Principles](/research/cmp/principles/locality-principles/), executable checks also guard modification closures the compiler cannot see statically (such as plugin registries, serialized wire schemas, config mappings, or dynamic languages), turning a Breadth omission risk into an immediate runtime failure.
 
-Building and maintaining standing contract suites and high-fidelity checks carries real cost, and **over-specified contract tests** that pin incidental implementation details create their own form of carrying depth by blocking safe refactors. These checks earn their keep on high-risk seams and shared boundaries rather than on every internal function. How to price that investment as AI lowers the cost of code is a practical trade-off we examine in [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/).
+Building and maintaining standing contract suites and high-fidelity checks carries real cost, and **over-specified contract tests** that pin incidental implementation details create their own form of carrying depth by blocking safe refactors. These checks earn their keep on high-risk seams and shared boundaries rather than on every internal function. How to price verification investments as AI lowers the cost of code is a practical trade-off we examine in [How Cheap Code Rewrites Design Bets](/research/cmp/practice/how-cheap-code-rewrites-design-bets/).
 
 ## Avoiding Test-Induced Design Damage
 

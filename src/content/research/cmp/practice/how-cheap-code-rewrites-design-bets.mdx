@@ -21,7 +21,7 @@ From there, an obvious conclusion suggests itself, and plenty of people have dra
 
 Yet the defining complaint across [industry surveys](https://www.sonarsource.com/blog/ai-coding-trust-gap/) points the other way. Teams rarely complain that agents fail to produce code; they complain that the code is *almost right*: fluent, plausible, and subtly wrong. It compiles, passes the happy path, reads cleanly, and still breaks on an edge case the agent never considered. Producing code became cheap. Knowing whether that code is correct did not, and hand-reviewing every line no longer scales.
 
-The previous chapter framed over-engineering and under-engineering as two ways of mispricing context. Capable agents do not overturn that framework; they move the prices that feed it, and they move them unevenly. To see which practices flip to positive ROI and which remain wasteful, we have to be precise about what actually got cheap.
+[Over-Engineering, YAGNI, and Bad Context Bets](/research/cmp/practice/over-engineering-yagni-and-bad-context-bets/) framed over-engineering and under-engineering as two ways of mispricing context. Capable agents do not overturn that framework; they move the prices that feed it, and they move them unevenly. To see which practices flip to positive ROI and which remain wasteful, we have to be precise about what actually got cheap.
 
 ## Why Not Just Keep the Spec?
 
@@ -49,7 +49,7 @@ Run that test across viral agent demos and the same pattern appears:
 - **Porting a runtime like [Bun](https://bun.com/blog/bun-in-rust) to Rust:** the original runtime and its test suite provide a massive, concrete behavioral target. Even there, tests remain an *approximate* target (performance characteristics and untested edge cases still require human judgment), yet having an executable reference collapses the vast bulk of translation work.
 - **Solving well-posed puzzles:** the solved state is decided mechanically.
 
-An 11-day port and a one-line compiler fix have nothing in common in scale, only that "right" is pinned down somewhere the agent can check on its own. What AI made abundant is **converging on a verifiable target**. Once "right" is checkable, covering the distance to it becomes cheap.
+A full runtime port and a one-line compiler fix have nothing in common in scale, only that "right" is pinned down somewhere the agent can check on its own. What AI made abundant is **converging on a verifiable target**. Once "right" is checkable, covering the distance to it becomes cheap.
 
 ## What Stayed Expensive
 
@@ -64,7 +64,7 @@ Human-in-the-loop (HITL) is **bidirectional**, not a one-way approval queue. In 
 This is where the expensive work concentrates:
 
 - **Product and policy intent:** whether a change matches business intent, and whether the team knows what rule is now live.
-- **Non-functional contracts:** latency budgets, transactional atomicity, concurrency guarantees, and security invariants. These are not ignorable implementation details; they are part of the contract humans must specify and verify.
+- **Non-functional contracts:** latency budgets, transactional atomicity, concurrency guarantees, and security invariants that humans must specify and verify as part of the system's contract.
 - **Design-level judgment:** drawing boundaries along the real axis of change, naming domain concepts accurately, and catching half-changed modification closures.
 - **Misread intent:** cases where an agent confidently solved a slightly different problem than the one that mattered.
 
@@ -96,17 +96,19 @@ Coding agents move both sides of that ledger at once:
 - **The cost side falls.** Once a human settles what contract or policy matters, the mechanical execution (wiring adapters, adding type annotations, updating call sites, scaffolding fixtures) moves into the cheap region.
 - **The benefit side rises.** Automatic verification used to be a nice-to-have when humans still held most of the codebase in their heads. Now it is the scarce resource deciding whether an agent's stream of diffs can be merged safely or must be hand-audited line by line.
 
-When cost drops and payoff becomes the bottleneck, ROI does not inch up; **it flips.** Practices that looked like over-engineering for a human-only team can become high-leverage investments when coding agents produce most of the diffs.
+When cost drops and payoff becomes the bottleneck, ROI does not inch up; **it flips.** Practices that looked like over-engineering for a human-only team can become high-leverage investments when coding agents produce most of the diffs. What remains wasteful is unchanged: speculative abstractions built for imaginary futures, boundaries drawn along the wrong axis of change, and pass-through layers that add carrying depth without making anything more checkable.
 
-### The Governance Catch: Who Verifies the Verifier?
+### Who Verifies the Verifier?
 
-There is one crucial operational catch. If the same agent that writes an implementation also invents its tests unchecked, it can close the feedback loop against a tautology: mocking out real I/O, encoding its own misreading of intent, or weakening assertions until CI turns green.
+Every ROI flip above rests on automated checks, which invites a familiar objection: *if agents also write the tests, doesn't verifying the verifier just move the human review bottleneck from implementation code to test code — or start an infinite regress?*
 
-As established in [Testing as Boundary Enforcement](/research/cmp/principles/testability-as-context-cost/), breaking that trap requires a clear ownership rule: **humans own and review the *what* surface, including boundary contracts, type changes, and behavioral test assertions**, while adapters behind those boundaries run against real or high-fidelity collaborators rather than self-authored mocks. And because tests are now cheap to mass-produce, **deleting low-signal, flaky, or tautological checks** becomes a first-class engineering discipline. An agent will dutifully optimize to satisfy a lying check.
+That worry conflates two very different things. Whether a test suite is cleanly written, avoids shortcuts, and faithfully exercises a settled contract is itself *how*-level execution work — the kind of friction that stronger models, independent verifier passes, and better harnesses steadily absorb. What cannot be delegated is verifying the ***what*** itself: confirming that the boundary contract, business rules, and acceptance criteria actually express what the team intends the system to do.
+
+Once those two layers are separated, the regress stops at human intent rather than expanding into a second full-code audit. A clear *what* surface (concise policy, explicit contracts, readable behavioral expectations) is far smaller and far more legible than the full implementation behind it. Verifying the verifier does not abolish human review; it keeps human attention on intent while models and harnesses carry the mechanics of both implementation and verification.
 
 ## Testable Implications for Engineering Teams
 
-A framework that only explains past pain is a story; one that makes falsifiable predictions is a bet you can test. Reading one law forward (*AI collapses the cost of checkable how while leaving human judgment and comprehension of what expensive*) yields three concrete implications for how teams evolve:
+A framework that only explains past pain is a story; one that makes testable predictions is a bet you can evaluate. Reading one law forward (*AI collapses the cost of checkable how while leaving human judgment and comprehension of what expensive*) yields three concrete implications for how teams evolve:
 
 1. **Typed and mechanically checkable stacks win back the center.** As examined in [Programming Languages Are Boundary Infrastructure](/research/cmp/principles/programming-languages-as-boundary-infrastructure/), static types and gradual typing layers spread fastest where agents write the most code, because they pin decisions unambiguously and expose Breadth omissions cheaply. If untyped stacks dominate high-velocity agent engineering a decade from now without bolting on static checks, this thesis was wrong.
 2. **Architecture's payoff concentrates on drawing and enforcing the *what / how* line.** Separating small, legible policy surfaces from delegable mechanisms pays off dramatically when humans must govern far more code than they write. Drawing that seam focuses human attention; mechanically enforcing it (via dependency rules and standing contract checks) keeps the seam trustworthy instead of degrading into nominal indirection.
