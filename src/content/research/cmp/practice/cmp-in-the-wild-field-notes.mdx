@@ -1,0 +1,72 @@
+---
+title: "CMP in the Wild: Field Notes from a Production Codebase"
+description: "What happens when CMP and post-task reflection run on a real full-stack codebase over weeks of AI-assisted delivery: three concrete anti-corrosion and knowledge-harvest cases, alongside honest limits and what remains unproven."
+book: cmp
+part: practice
+order: 6
+status: published
+version: "0.2"
+pubDate: Dec 21 2026
+updatedDate: Dec 21 2026
+canonicalUrl: "https://www.contextcost.dev/research/cmp/practice/cmp-in-the-wild-field-notes/"
+tags: ["CMP", "software-design", "AI agents", "case-study", "post-task-reflection", "cstack"]
+lang: en
+---
+
+Across this series, most examples used simplified payment and checkout code so the mechanics stayed easy to follow. A skeptical engineer has every right to ask a harder question: **does CMP actually hold up on a messy, non-trivial production codebase, or is it just clean theory?**
+
+This field report shares observations from running CMP daily on a real full-stack product — an anonymized document-review and compliance workbench built with a Python/Django backend (~150 source modules), a React/TypeScript frontend, PostgreSQL, Cloudflare R2 object storage, an <abbr title="Model Context Protocol">MCP</abbr> tool server consumed by external agents, Playwright end-to-end tests, and more than 1,650 automated checks. The codebase was maintained at high velocity with coding agents using [cstack](https://github.com/leric/cstack) as a lightweight skill workflow (`explore → spec → build → reflect → merge`) implementing CMP's routing map, post-task reflection, and touched-slice Local GC.
+
+Every case below comes directly from real task traces. Together they show where CMP's anti-corrosion loop delivered concrete value — and just as importantly, where it missed or remains unproven.
+
+## Case 1: Stopping Cross-Boundary Policy Drift Before Merge
+
+**The task:** Simplify template versioning so each workflow automatically uses the latest template schema, dropping any previously saved field values that no longer exist in the new schema while preserving older template snapshots for historical renders.
+
+The initial implementation compiled cleanly and passed all backend, frontend, and Playwright E2E checks. Running post-task reflection while the execution trace was still live caught a classic AI-era **Corrosion** pattern before merge:
+
+- **Duplicated policy across the frontend–backend boundary.** The backend already owned an authoritative `output_context()` method (used by the MCP server) that resolved the effective template and pruned obsolete field values. Because no matching REST endpoint existed yet, the agent took the locally convenient shortcut in the React UI: it added a second API request for template versions, sorted them on the client, and re-implemented the field-pruning logic in TypeScript. Everything worked today, yet the codebase now held two separate owners of the same business rule across Python and TypeScript — setting up a guaranteed **Breadth omission** the next time schema-pruning rules evolved.
+- **Collapsing back to one owner (`Reduce` + `Relocate`).** Reflection surfaced the split for human review. The approved in-branch refactor exposed a single read endpoint delegating directly to the existing backend owner, deleted the duplicated TypeScript pruning logic and manual version sorting from two UI views, and routed both the web client and MCP through one authoritative projection.
+
+During the same review, when the human asked whether the now-unused `version_no` column could also be dropped from the database, checking the persistence layer before editing revealed that `version_no` still enforced optimistic concurrency control (compare-and-swap on concurrent edits) and broke timestamp ties on rapid inserts. The UI dropped all awareness of `version_no`, while persistence kept its concurrency invariant intact.
+
+At merge time, touched-slice Local GC reconciled only the living documents intersected by the diff (domain contract, behavior specs, OpenAPI, architecture map, and test mapping) against the final `git diff` and closed out the per-task change record cleanly.
+
+## Case 2: Turning a Bug Fix Into a Default-Safe Boundary
+
+**The task:** Fix a production bug where soft-deleted records still appeared in a project work-queue view.
+
+The root cause was textbook **Breadth omission**: when soft deletion had been added earlier, the primary entity repositories added `.live()` filtering, yet a separate cross-entity read adapter queried the ORM directly and silently missed the filter. Looking only at the main repositories made the coverage appear complete.
+
+Without reflection, the natural fix is a one-line patch adding `.live()` to the offending query — leaving the next new read adapter exposed to the exact same silent omission. Instead, post-task reflection traced the bug to an unsafe boundary default and presented a structural decision for human sign-off:
+
+1. **Relocate the invariant into a default-safe boundary.** Move soft-delete filtering into a shared `LiveManagedModel` base so ordinary `.objects` queries exclude soft-deleted rows by default, while historical and admin paths opt in explicitly via `.all_objects`.
+2. **Lock the seam mechanically (`Check`).** Add an architecture test asserting that every soft-deletable model uses the live-filtering default manager and preserves an unfiltered base manager for historical reads.
+
+The approved refactor touched 18 files (`+277 / -178`), passed all 1,650+ tests and strict static checks (`ruff`, `mypy`), and eliminated an entire class of future Breadth omissions. At merge, Local GC updated the persistence design doc and architecture map so future agents route straight to the new `LiveManager` / `all_objects` convention instead of old `.live()` notes.
+
+## Case 3: Harvesting Practice Knowledge on High-Risk Changes
+
+**The task:** Migrate file storage from local disk to Cloudflare R2 with two-phase presigned uploads across 36 files (28 backend, 8 frontend), alongside a companion feature introducing budgeted visual indexing across six document formats.
+
+On large, infrastructure-heavy changes, reflection's biggest payoff was **harvesting practical knowledge generated where implementation collided with reality**:
+
+- **First-pass reflection** caught three structural issues: a hardcoded `64 MiB` limit in an MCP schema duplicating runtime configuration, a shared staging-prefix collision between two services using the same storage adapter, and five services duplicating signed download-grant logic (collapsed into one shared helper).
+- **A human-prompted second pass** — triggered when the human owner felt the change was too large to trust a single pass and asked the agent to stress-test the design against a real large-file workload — caught **three production-grade defects** that unit tests had passed cleanly:
+  1. **A 5.83 GiB bandwidth amplification cliff.** A document extractor called inside a per-page indexing loop was re-downloading the entire file from R2 on every page call. On a real 119 MiB, 49-page PDF, background indexing would have pulled **5.83 GiB** instead of 119 MiB. Caching one temp file per content hash cut it back to a single `GET`, locked in by a regression test asserting call count.
+  2. **An incomplete cross-agent protocol contract.** Presigned R2 `PUT` URLs signed `x-amz-checksum-sha256` inside `upload_headers`, yet the MCP tool description never told external agents to forward those headers — guaranteeing `403 SignatureDoesNotMatch` for any external client. The same pass caught an unchecked S3 `CopyObject` edge case where HTTP 200 can still carry an XML `<Error>` body.
+  3. **A frontend retry state bug.** Retrying a failed upload after editing file metadata reused the stale prepared transfer ID, silently committing the old metadata.
+
+A similar pattern appeared in the visual-indexing feature: digging into format handlers uncovered an undocumented legacy hardcode (`index < 8` synchronous vision calls on spreadsheet embedded images) and an implicit single-image array contract relied on by search readers. Reflection consolidated three duplicated policy projections into one pure domain function and documented the implicit array contract directly at the write site alongside regression tests so future agents would not break it by accident.
+
+## Limits, Misses, and What Is Not Proven Yet
+
+Three honest boundaries qualify what these field notes prove:
+
+1. **Reflection only sees what enters the trace — or what someone probes.** In a companion PostgreSQL migration on the same repository, the first build pass still missed a CI workflow file and a runtime check script until the human noticed; and in Case 3, the 5.83 GiB amplification bug surfaced only because the human's risk instinct prompted a second pass against a concrete large-file scenario. Post-task reflection amplifies human judgment and catches friction inside the live trace; it is not an infallible safety net for unknown unknowns.
+2. **Architectural Drift is not proven yet.** All three cases above validate **anti-corrosion** (`Missing Path`, `Unauthorized Shortcut`, duplicate owners, unsafe defaults) and **touched-slice Local GC** — mechanisms whose payoff is observable within a single task. The **Drift** half of the framework (`Costly Compliance` logged into per-boundary history) was added only recently and has no longitudinal production cases yet. That is partly structural: corrosion shows up on one PR, whereas genuine drift requires months of clustered friction on the same seam to separate from noise. Whether boundary history reliably surfaces redesign triggers earlier than human intuition remains an open empirical bet.
+3. **Team-scale boundary.** These observations come from an active production system built by a small, high-velocity engineering footprint rather than a 50-engineer, multi-repository organization. The core mechanics of context cost still apply, yet multi-team coordination overhead (as noted in [Architecture as Context Routing](/research/cmp/principles/architecture-as-context-routing/)) introduces organizational variables this codebase did not test.
+
+## What the Field Notes Show
+
+Taken together, these cases do not claim that CMP or post-task reflection automates away engineering judgment — human risk instinct was decisive in both Case 1 and Case 3. What they show in practice is that closing each non-trivial task with explicit reflection and touched-slice knowledge governance turns local fixes into durable boundaries, stops agent shortcuts before they become precedents, and keeps living knowledge aligned with the code as it actually ships.
