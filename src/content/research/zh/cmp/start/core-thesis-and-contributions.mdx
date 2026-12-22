@@ -1,6 +1,6 @@
 ---
-title: "上下文成本驱动的软件设计"
-description: "CMP 提出评价软件设计取舍的共同标准：获取正确修改所需充分上下文的成本。"
+title: "Context Cost 驱动的软件设计"
+description: "CMP 提出了一套评价软件设计取舍的共同标准：完成一次正确修改所需充分上下文的获取成本。"
 book: cmp
 part: start
 order: 0
@@ -13,53 +13,53 @@ tags: ["CMP", "software-design", "context-cost"]
 lang: zh
 ---
 
-**上下文成本驱动的软件设计（Context-Cost-Driven Software Design）**以获取正确修改所需充分上下文的成本来评价软件设计。它的核心标准是**上下文最小化原则（CMP）**：
+**Context-Cost-Driven Software Design（上下文成本驱动的软件设计）**以一个核心指标评价软件设计：完成一次正确修改，获取充分上下文的成本有多高。它的核心准则是 **CMP（Context Minimization Principle，上下文最小化原则）**：
 
-> 对于一个系统现实中必须支持的那些修改，如果完成正确修改所需的充分上下文获取成本更低，这个设计就更好。
+> 对于一个系统在现实中必须支持的那些修改，完成正确修改所需充分上下文的获取成本越低，这个设计就越好。
 
-本系列的核心贡献，是提出一套**评价软件设计的共同标准**。CMP 不把 SOLID、DRY、YAGNI 或整洁架构当作彼此竞争的教条，而是把它们的取舍放到同一把尺子下衡量。借助这个共同视角，我们可以清晰地判断：一道边界、一层抽象或一种架构在什么条件下物有所值，又在什么条件下得不偿失。
+这个系列最核心的贡献，是给软件设计提供了一套**共同的评价标准**。CMP 不把 SOLID、DRY、YAGNI 或 Clean Architecture 当成彼此对立的教条，而是把它们的取舍放到同一把尺子下衡量。有了这把尺子，你就能明确判断：一道边界、一层抽象或一种架构，在什么条件下值回票价，在什么条件下得不偿失。
 
-在 AI 编程智能体时代，这不再是一个纸上谈兵的问题。工程团队正面临三种相互叠加的失效：
+在 Coding Agent 时代，这不再是一个学院派问题。工程团队正在面对三种相互叠加的失效：
 
-- **评审跟不上节奏。** 智能体生成 diff 的速度远超人类逐行审阅的能力，团队被迫在两种难以为继的局面之间做选择：要么让人工审查成为交付瓶颈，要么对几乎看不懂的代码草草放行。
-- **信任逐步瓦解。** 智能体写出的代码常常*近乎正确*：能编译，能过主路径测试，读起来也流畅自然，却悄无声息地破坏了某条未写明的不变量，或漏改了需要联动变更的文件。团队开始不敢信任合入主干的代码，也逐渐说不清代码库里实际生效的业务规则到底是什么。
-- **代码库加速侵蚀。** 由于没有资深工程师脑中的默会记忆，智能体会走局部捷径、绕开模糊的边界，或者因为找不到既有能力而重复造轮子。更糟的是，编程智能体会把代码库里的既有写法当作权威先例去效仿——一旦某个捷径合入主干，它就不会止步于一次孤立失误，而是会被后续智能体当作本地模板成倍复制，让结构腐化的速度远超团队清理的能力。
+- **Review 跟不上。** Agent 生成 Diff 的速度远超人类逐行审阅的能力，团队被迫在两种难以为继的局面之间二选一：要么让人工审查成为交付瓶颈，要么对几乎看不懂的代码草草放行。
+- **信任在瓦解。** Agent 写出的代码常常*接近正确*：能编译、能过主路径测试、读起来也顺畅，却悄无声息地破坏了某条未写明的 Invariant（不变量），或漏改了需要联动变更的文件。团队逐渐不敢信任合入主干的代码，也越来越说不清代码库里实际生效的业务规则到底是什么。
+- **代码库加速侵蚀。** 没有老员工脑中的默会记忆，Agent 会走局部捷径、绕开模糊边界，或者因为找不到既有能力而重复造轮子。更麻烦的是，Agent 会把仓库里现有的写法当成权威范例去模仿——一旦某个捷径合入主干，它就不会停留在一次孤立失误，而是会被后续的 Agent 当作本地模板成倍复制，让结构腐化的速度远超团队清理的能力。
 
-这些不只是模型能力的局限，更是代码库内部上下文成本失控后的必然结果。
+这些问题不只是模型能力的局限，而是代码库内部 Context Cost（上下文成本）失控后的必然结果。
 
 ## CMP 在既有设计思想之上增加了什么
 
-传统设计流派（从耦合/内聚、SOLID 到 <abbr title="领域驱动设计（Domain-Driven Design）">DDD</abbr> 与整洁架构）主要提供的是**设计手法**，也就是组织代码的具体经验法则。在 [David Parnas](https://dl.acm.org/doi/10.1145/361598.361623) 提出“围绕可能发生的变化来分解模块”之后，最接近“用单一标准统一这些手法”的前人工作，是 John Ousterhout 的[《A Philosophy of Software Design》](https://web.stanford.edu/~ouster/cgi-bin/book.php)。书中将复杂度定义为系统结构中任何让系统难以理解和修改的因素，并指出三种症状：变更放大（change amplification）、认知负荷（cognitive load）和未知的未知（unknown unknowns）。CMP 认同这一诊断，术语体系也与之高度对应：变更放大对应<abbr title="一次修改必须同步触及哪些联动构件，以及你能多可靠地确认没有遗漏">[广度](/zh/research/cmp/shape/breadth/)</abbr>，认知负荷对应<abbr title="读者为了理解并安全修改或调用单个构件，必须穿透多少局部上下文">[深度](/zh/research/cmp/shape/depth/)</abbr>，未知的未知则对应可发现性失效，即让一个残缺的<abbr title="为使一次修改保持正确而必须作为一个整体考虑的全部联动构件集合">修改闭包</abbr>看上去毫无破绽。
+传统设计流派——从耦合与内聚、SOLID 到 <abbr title="领域驱动设计（Domain-Driven Design）">DDD</abbr> 和 Clean Architecture——主要提供的是**设计手法**，也就是组织代码的具体经验法则。在 [David Parnas](https://dl.acm.org/doi/10.1145/361598.361623) 提出“围绕可能发生的变化来分解模块”之后，最接近“用单一标准统一这些手法”的前人工作，是 John Ousterhout 的[《A Philosophy of Software Design》](https://web.stanford.edu/~ouster/cgi-bin/book.php)。他把复杂度定义为系统结构中任何让系统难以理解和修改的因素，并归纳出三种症状：变更放大（change amplification）、认知负荷（cognitive load）和未知的未知（unknown unknowns）。CMP 认同这一诊断，术语体系也与之直接对应：变更放大对应 <abbr title="一次修改必须同步触及哪些联动位置，以及你有多大把握确认没有遗漏">[Breadth（广度）](/zh/research/cmp/shape/breadth/)</abbr>，认知负荷对应 <abbr title="为了理解并安全修改或调用单个模块，必须穿透多少局部上下文">[Depth（深度）](/zh/research/cmp/shape/depth/)</abbr>，未知的未知则对应可发现性失效——它让一个残缺的 <abbr title="为使一次修改保持正确而必须作为一个整体同步考虑的全部联动位置">Modification Closure（修改闭包）</abbr> 表面上看起来毫无破绽。
 
-有一处命名冲突需要说明。在 CMP 中，深度是一种成本，因此越低越好。Ousterhout 所说的*深模块*（deep module），即简单接口背后封装了大量功能，用 CMP 的语言来说，就是一道让调用方深度保持在低位的边界：清晰的契约让调用方在读到内部实现之前就能放心停下。
+有一处命名冲突需要提前说明。在 CMP 中，Depth 是一种成本，越低越好。Ousterhout 所说的 *deep module*（深模块，即简单接口背后封装大量功能），用 CMP 的语言来说，就是一道让调用方 Depth 保持在低位的边界：清晰的契约让调用方不必继续深入内部实现，就能放心停在这里。
 
 | 维度 | 《A Philosophy of Software Design》 | CMP |
 |---|---|---|
-| **核心问题** | **复杂度**：体现为变更放大、认知负荷与未知的未知的结构性难题。 | **上下文获取成本**：为完成正确修改而寻找、理解、验证上下文，并确认其完整性的操作成本。 |
-| **核心机制** | **深模块与信息隐藏**：将复杂度下沉到简洁、通用的接口背后。 | **上下文变换与上下文路由**：跨越边界、局部性、类型、测试与架构实施*减少、迁移、索引、检查*，并对照系统现实必须支持的修改来衡量得失（见[边界原则](/zh/research/cmp/principles/boundary-principles/)）。 |
-| **成本承担者** | **人类开发者**：主要按工程师在系统各部分投入的时间频率来加权。 | **人类与编程智能体**：显式考量先验知识（主流框架获取便宜，私有约定每次都是冷启动），并在智能体吸收机械实现后重新定价设计投入（见[上下文最小化原则](/zh/research/cmp/foundations/the-context-minimization-principle/)、[代码变便宜之后，设计押注如何改写](/zh/research/cmp/practice/how-cheap-code-rewrites-design-bets/)）。 |
-| **如何发现问题** | **战略性编程与危险信号**：在编写和阅读代码的过程中依靠设计判断力识别问题。 | **已完成任务的实证证据**：借助可观察的修改闭包与智能体执行轨迹，区分*侵蚀*（绕过有效边界）与*漂移*（设计押注过时）（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。 |
+| **核心问题** | **复杂度**：表现为变更放大、认知负荷与未知的未知的结构性难题。 | **Context Acquisition Cost（上下文获取成本）**：为完成正确修改而寻找、理解、验证上下文，并确认其完整性的操作成本。 |
+| **核心机制** | **深模块与信息隐藏**：把复杂度下沉到简洁、通用的接口背后。 | **Context Transformation 与 Context Routing**：通过边界、局部性、类型、测试与架构实施 *Reduce、Relocate、Index、Check*，并对照系统现实必须支持的修改来衡量得失（见[边界原则](/zh/research/cmp/principles/boundary-principles/)）。 |
+| **成本承担者** | **人类开发者**：主要按工程师在系统各部分投入的时间频率加权。 | **人类与 Coding Agent**：显式考量先验知识（主流框架获取成本低，私有约定每次都是冷启动），并在 Agent 吸收机械实现成本后重新定价设计投入（见[上下文最小化原则](/zh/research/cmp/foundations/the-context-minimization-principle/)、[代码变便宜之后，设计押注如何改写](/zh/research/cmp/practice/how-cheap-code-rewrites-design-bets/)）。 |
+| **如何发现问题** | **战略性编程与危险信号**：在编写和阅读代码时依靠设计判断力识别问题。 | **已完成任务的实证证据**：借助可观察的 Modification Closure 与 Agent 执行轨迹，区分 *Corrosion（侵蚀）*（绕过有效边界）与 *Drift（漂移）*（设计押注过时）（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。 |
 
 ## 这一视角在何处改变设计决策
 
-把设计看作降低理解负担的手段，本身并不是全新的直觉；早期流派早就讨论过认知负荷与信息隐藏。真正带来改变的，是把这种直觉改写为**上下文获取**（定位构件、沿路径查找、在边界处停下、验证完整性），从而让设计判断变得可操作，尤其是在编程智能体会留下显式执行轨迹的今天。这种重构直接回应了 AI 时代的三种失效：
+把设计看作降低理解负担的手段，本身并不是什么新直觉；早期流派早就讨论过认知负荷与信息隐藏。真正带来改变的，是把这种直觉改写为**上下文获取**——定位目标、沿路径查找、在边界处停下、验证完整性。这让设计判断变得可操作，尤其是在 Coding Agent 会留下显式执行轨迹的今天。这种重构直接回应了 AI 时代的三种失效：
 
-1. **把人类注意力留给*做什么*，把*怎么做*交给智能体（重估“过度设计”）。** 智能体压低的是实现成本，而不是人类评审和策略把关的成本。那些擅长控制上下文成本的实践（例如整洁架构中策略与机制的分离，以及更严格的静态类型），过去常常因为手写样板代码太多而显得投入产出比不划算；如今这部分机械成本由智能体吸收，团队终于可以启用这些久经检验的模式，打破评审瓶颈，让人类的注意力聚焦在一小块清晰可读的策略面上（见[代码变便宜之后，设计押注如何改写](/zh/research/cmp/practice/how-cheap-code-rewrites-design-bets/)、[重读整洁架构：从额外负担到杠杆](/zh/research/cmp/practice/clean-architecture-revisited-from-overhead-to-leverage/)）。
-2. **把默会记忆转化为显式索引（弥合信任裂痕）。** 一旦某个真实任务完成并经过验证，它的<abbr title="为使一次修改保持正确而必须作为一个整体考虑的全部联动构件集合">[修改闭包](/zh/research/cmp/shape/breadth/)</abbr>就直接呈现在眼前，不再全凭猜测。与其寄望下一个智能体能“想起”同步更新结算、数据分析和退款逻辑，不如直接把这份闭包固化为穷尽式类型检查、完整性测试，或一份简短的联动变更索引（见[局部性原则](/zh/research/cmp/principles/locality-principles/)）。
-3. **用执行轨迹治理架构（遏制代码库侵蚀）。** 智能体的执行轨迹不是用完即弃的日志，而是反映结构好坏的<abbr title="来自任务执行轨迹的实证线索，揭示代码库结构在何处引导或误导了上下文获取">路由遥测</abbr>，架构演进也因此不必再依赖静态架构图和个人品味。任务后设计反思会明确区分**侵蚀**（绕过了本应遵守的有效边界，发现后立即修复）与**漂移**（合规修改的代价持续走高，升级交由人类做设计决策）（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。
+1. **把人类注意力留给 *what*，把 *how* 交给 Agent（重估“过度设计”）。** Agent 压低的是实现成本，不是人类 Review 和策略把关的成本。那些擅长控制 Context Cost 的实践（比如 Clean Architecture 中策略与机制的分离，以及更严格的静态类型），过去常常因为手写样板代码太多而显得 ROI 不划算；如今这部分机械成本由 Agent 吸收，团队终于可以启用这些久经检验的模式，打破 Review 瓶颈，让人类的注意力聚焦在一小块清晰可读的策略面上（见[代码变便宜之后，设计押注如何改写](/zh/research/cmp/practice/how-cheap-code-rewrites-design-bets/)、[重读 Clean Architecture：从额外负担到杠杆](/zh/research/cmp/practice/clean-architecture-revisited-from-overhead-to-leverage/)）。
+2. **把默会记忆变成显式索引（弥合信任裂痕）。** 一旦某个真实任务完成并经过验证，它的 <abbr title="为使一次修改保持正确而必须作为一个整体同步考虑的全部联动位置">[Modification Closure](/zh/research/cmp/shape/breadth/)</abbr> 就直接呈现在眼前，不再全凭猜测。与其寄望下一个 Agent 能“想起”同步更新结算、数据分析和退款逻辑，不如直接把这份闭包固化为穷尽式类型检查、完整性测试，或一份简短的联动变更索引（见[局部性原则](/zh/research/cmp/principles/locality-principles/)）。
+3. **用执行轨迹治理架构（遏制代码库侵蚀）。** Agent 的执行轨迹不是用完即弃的日志，而是反映结构好坏的 <abbr title="来自任务执行轨迹的实证线索，揭示代码库结构在何处引导或误导了上下文获取">Routing Telemetry（路由遥测）</abbr>，架构维护也因此不必再依赖静态架构图和个人品味。任务后设计反思会明确区分 **Corrosion（侵蚀）**（绕过了本应遵守的有效边界，发现即修复）与 **Drift（漂移）**（合规修改的代价持续走高，升级交由人类做设计决策）（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。
 
 ## 全系列导览
 
-- **导言（Start）下一篇：** [可靠的编程智能体需要更好的代码库](/zh/research/cmp/start/reliable-coding-agents-need-better-codebases/)从具体的失效场景切入，说明编程智能体为何会暴露出人类团队过去默默消化的上下文债务。
-- **基础（Foundations）：** 从第一性原理推导 CMP，依次讨论软件的本质是持续修改、上下文成本与读者的先验知识，以及为什么更强的模型不会消灭上下文成本。
-- **形态（Shape）：** 将上下文成本拆解为**深度**、**广度**以及四种**上下文变换**。
-- **原则（Principles）：** 将边界、局部性、架构、测试和编程语言重新审视为具体的上下文路由机制。
-- **实践（Practice）：** 将 CMP 应用于 AI 时代的工程权衡，涵盖 YAGNI、AI 时代的成本重估、精简版整洁架构、遗留代码库改造、任务后设计反思，以及[来自生产代码库的现场实证笔记](/zh/research/cmp/practice/cmp-in-the-wild-field-notes/)。
+- **导言（Start）下一篇：** [可靠的 Coding Agent 需要更好的代码库](/zh/research/cmp/start/reliable-coding-agents-need-better-codebases/)从具体的失效场景切入，说明 Coding Agent 为何会暴露出人类团队过去默默消化的上下文债务。
+- **基础（Foundations）：** 从第一性原理推导 CMP，依次讨论软件的本质是持续修改、Context Cost 与读者的先验知识，以及为什么更强的模型不会消灭 Context Cost。
+- **形态（Shape）：** 将 Context Cost 拆解为 **Depth（深度）**、**Breadth（广度）** 以及四种 **Context Transformation（上下文变换）**。
+- **原则（Principles）：** 将边界、局部性、架构、测试和编程语言重新审视为具体的 Context Routing 机制。
+- **实践（Practice）：** 将 CMP 应用于 AI 时代的工程权衡，涵盖 YAGNI、AI 时代的成本重估、精简版 Clean Architecture、遗留代码库改造、任务后设计反思，以及[来自生产代码库的现场实证笔记](/zh/research/cmp/practice/cmp-in-the-wild-field-notes/)。
 
 ## 核心术语
 
-- **深度（Depth）：** 读者为了理解并安全修改或调用单个构件，必须穿透多少局部上下文（见[深度](/zh/research/cmp/shape/depth/)）。
-- **广度与修改闭包（Breadth & Modification Closure）：** 一次修改必须同步触及的全部联动构件集合，以及确认无一遗漏所需付出的成本（见[广度](/zh/research/cmp/shape/breadth/)）。
-- **上下文变换（Context Transformations）：** 设计作用在上下文成本上的四种基本手法：**减少**重复、把细节**迁移**到边界背后、为联动构件建立**索引**，以及用自动化手段**检查**假设（见[上下文变换](/zh/research/cmp/shape/context-transformation/)）。
-- **上下文路由（Context Routing）：** 架构与文件组织规则如何把读者从任务入口引向正确的责任归属处，避免无边界的全局搜索（见[架构即上下文路由](/zh/research/cmp/principles/architecture-as-context-routing/)）。
-- **侵蚀与漂移（Corrosion vs. Drift）：** 任务后设计反思揭示的两种架构失效模式。**侵蚀**指绕过了本应遵守的有效边界；**漂移**指修改过程完全合规，但原有路径本身已经变得过于昂贵（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。
+- **Depth（深度）：** 读者为了理解并安全修改或调用单个模块，必须穿透多少局部上下文（见[深度](/zh/research/cmp/shape/depth/)）。
+- **Breadth（广度）与 Modification Closure（修改闭包）：** 一次修改必须同步触及的全部联动位置，以及确认无一遗漏所需付出的成本（见[广度](/zh/research/cmp/shape/breadth/)）。
+- **Context Transformation（上下文变换）：** 设计作用在 Context Cost 上的四种基本手法：**Reduce（减少）**重复、把细节 **Relocate（迁移）** 到边界背后、为联动位置建立 **Index（索引）**，以及用自动化手段 **Check（检查）** 假设（见[上下文变换](/zh/research/cmp/shape/context-transformation/)）。
+- **Context Routing（上下文路由）：** 架构与文件组织规则如何把读者从任务入口引向正确的责任归属处，避免无边界的全局搜索（见[架构即 Context Routing](/zh/research/cmp/principles/architecture-as-context-routing/)）。
+- **Corrosion（侵蚀）与 Drift（漂移）：** 任务后设计反思揭示的两种架构失效模式。**Corrosion** 指绕过了本应遵守的有效边界；**Drift** 指修改过程完全合规，但原有路径本身已经变得过于昂贵（见[任务后设计反思](/zh/research/cmp/practice/post-task-design-reflection/)）。

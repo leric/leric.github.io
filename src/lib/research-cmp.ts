@@ -24,7 +24,7 @@ export const CMP_PART_LABELS_ZH: Record<CmpPartId, string> = {
 	foundations: '第一部分 · 基础',
 	shape: '第二部分 · 上下文的形状',
 	principles: '第三部分 · 设计即上下文工程',
-	practice: '第四部分 · 实践：智能体时代的设计',
+	practice: '第四部分 · 实践：Agent 时代的设计',
 };
 
 export function cmpPartLabel(part: CmpPartId, lang: CmpLang = 'en') {

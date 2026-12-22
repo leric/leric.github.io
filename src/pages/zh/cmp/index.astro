@@ -10,9 +10,9 @@ import {
 	isCmpChapterPublished,
 } from '../../../lib/research-cmp';
 
-const pageTitle = `CMP 中文版 — 上下文成本驱动的软件设计 — ${SITE_TITLE}`;
+const pageTitle = `CMP 中文版 — Context Cost 驱动的软件设计 — ${SITE_TITLE}`;
 const pageDescription =
-	'上下文成本驱动的软件设计，以获取正确修改所需充分上下文的成本来评价软件结构，并以上下文最小化原则（CMP）为核心原则。';
+	'Context Cost 驱动的软件设计，以完成正确修改所需充分上下文的获取成本来评价软件结构，并以 CMP（上下文最小化原则）为核心原则。';
 const canonicalUrl = new URL('/zh/cmp/', Astro.site).href;
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -65,19 +65,19 @@ const sections = CMP_PART_ORDER.map((partId) => ({
 		<header>
 			<p class="lang-switch"><a href="/cmp/" hreflang="en">English</a></p>
 			<h1>上下文最小化原则（CMP）</h1>
-			<p class="lead"><strong>上下文成本驱动的软件设计</strong></p>
+			<p class="lead"><strong>Context Cost 驱动的软件设计</strong></p>
 			<p class="lead">软件设计，是为了修改。</p>
 			<p class="lead">要改对，就得有足够的上下文。</p>
 			<p class="lead">好的设计，让这些上下文更容易拿到。</p>
 			<p class="series-intro">
-				编程智能体让写代码变得廉价，但评审瓶颈、静默回归和加速的代码库腐化，根源都指向同一个约束：获取完成正确修改所需上下文的成本。本系列围绕这一成本建立统一的设计框架，从深度、广度与上下文变换出发，重读经典工程原则，并给出 AI 时代在绿地与遗留代码库中的设计重定价与任务后反思闭环。
+				Coding Agent 让写代码变得廉价，但 Review 瓶颈、静默回归和加速的代码库腐化，根源都指向同一个约束：获取完成正确修改所需上下文的成本。本系列围绕这一成本建立统一的设计框架，从 Depth、Breadth 与 Context Transformation 出发，重读经典工程原则，并给出 AI 时代在绿地与遗留代码库中的设计重定价与任务后反思闭环。
 			</p>
 			<p class="series-intro">
-				降低上下文成本不是减少 Token。更显式的类型、驻留边界的契约测试、清晰的边界和薄路由地图往往会增加文本，却让必要上下文更容易、也更可靠地被获取。
+				降低 Context Cost 不是减少 Token。更显式的类型、常驻边界的契约测试、清晰的边界和薄路由地图往往会增加文本，却让必要上下文更容易、也更可靠地被获取。
 			</p>
 			<p class="series-intro"><strong>核心原则：CMP</strong></p>
 			<blockquote class="intro">
-				<strong>对于一个系统现实中必须支持的那些修改，如果完成正确修改所需的充分上下文获取成本更低，这个设计就更好。</strong>
+				<strong>对于一个系统在现实中必须支持的那些修改，完成正确修改所需充分上下文的获取成本越低，这个设计就越好。</strong>
 			</blockquote>
 			<p class="zh-note">
 				中文版根据英文原版改写，力求符合中文的表达习惯，而非逐句直译。如有出入，以<a href="/cmp/">英文版</a>为准。
@@ -87,7 +87,7 @@ const sections = CMP_PART_ORDER.map((partId) => ({
 		<section class="definition">
 			<h2>从核心主张开始</h2>
 			<p>为什么仅靠更强的模型与 Harness 还不够，CMP 在经典软件设计原则之上增加了什么，以及以“上下文获取”为视角如何改变真实的工程决策。</p>
-			<p><a href="/zh/research/cmp/start/core-thesis-and-contributions/">上下文成本驱动的软件设计 →</a></p>
+			<p><a href="/zh/research/cmp/start/core-thesis-and-contributions/">Context Cost 驱动的软件设计 →</a></p>
 		</section>
 
 		<nav class="roadmap" aria-label="CMP 中文版目录">
@@ -132,9 +132,9 @@ const sections = CMP_PART_ORDER.map((partId) => ({
 		</section>
 
 		<section class="skills-entry" aria-labelledby="skills-entry-heading">
-			<h2 id="skills-entry-heading">把 CMP 装进你的智能体</h2>
+			<h2 id="skills-entry-heading">把 CMP 装进你的 Agent</h2>
 			<p>
-				cstack 把 CMP 用到编程智能体的日常工作中，从探索领域、定义产品行为，到设计代码变更，再把实现中发现的知识带回项目。
+				cstack 把 CMP 融入 Coding Agent 的日常工作流：从探索领域、定义产品行为，到设计代码变更，再把实现中发现的知识带回项目。
 			</p>
 			<p>
 				<a href="/cstack/">了解并安装 cstack</a>
